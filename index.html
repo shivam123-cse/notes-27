@@ -750,7 +750,7 @@
         <span class="pill pill-primary"><i class="fa-solid fa-sparkles"></i> Student Notes & Community Platform</span>
         <h1>Share Knowledge. <span class="grad-text">Connect Minds.</span> Grow Together.</h1>
         <p class="hint" style="font-size:1rem; max-width:540px;">
-          Upload, preview, and download high-quality PDF study notes, chat with classmates in real time, and stay updated with live announcements on NoteSphere.
+          Upload, preview, and download high-quality PDF study notes, connect directly with the Admin, and stay updated with live announcements on NoteSphere.
         </p>
         <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:22px;">
           <button class="btn btn-primary btn-lg" onclick="App.showAuth('student', 'signup')"><i class="fa-solid fa-rocket"></i> Get Started</button>
@@ -775,7 +775,7 @@
           </div>
           <div style="display:flex; gap:12px; align-items:flex-start;">
             <div class="feat-icon" style="margin:0;"><i class="fa-regular fa-comments"></i></div>
-            <div><strong>Real-Time Student Chat</strong><p class="hint">Send messages, emojis & photos with instant voice alerts.</p></div>
+            <div><strong>Private Admin Chat Support</strong><p class="hint">Send messages, emojis & photos directly to Admin with instant voice alerts.</p></div>
           </div>
           <div style="display:flex; gap:12px; align-items:flex-start;">
             <div class="feat-icon" style="margin:0;"><i class="fa-solid fa-shield-halved"></i></div>
@@ -792,7 +792,7 @@
         <div class="card"><div class="feat-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div><strong>Custom Subject Uploads</strong><p class="hint" style="margin-top:6px;">Choose or manually type any subject & share PDF notes cleanly.</p></div>
         <div class="card"><div class="feat-icon"><i class="fa-solid fa-magnifying-glass"></i></div><strong>Smart Explore & Bookmarks</strong><p class="hint" style="margin-top:6px;">Search by title, filter by subject, like, comment & save notes.</p></div>
         <div class="card"><div class="feat-icon"><i class="fa-solid fa-bell"></i></div><strong>Live Voice Notifications</strong><p class="hint" style="margin-top:6px;">Never miss a message or announcement with sound & red-light alerts.</p></div>
-        <div class="card"><div class="feat-icon"><i class="fa-solid fa-user-circle"></i></div><strong>Custom Student Profiles</strong><p class="hint" style="margin-top:6px;">Upload your DP, write your bio, and manage all your notes.</p></div>
+        <div class="card"><div class="feat-icon"><i class="fa-solid fa-user-circle"></i></div><strong>Private Student Profiles</strong><p class="hint" style="margin-top:6px;">Upload your DP, write your bio, and keep your profile private from other students.</p></div>
       </div>
     </section>
 
@@ -1204,7 +1204,7 @@
         const elU = document.getElementById("lpUsersCount");
         const elD = document.getElementById("lpDownloadsCount");
         if (elN) elN.textContent = this.state.notes.length;
-        if (elU) elU.textContent = this.state.users.length;
+        if (elU && this.state.me?.role === "admin") elU.textContent = this.state.users.length;
         if (elD) elD.textContent = this.state.notes.reduce((a, n) => a + (Number(n.downloads) || 0), 0);
       },
 
@@ -1515,8 +1515,12 @@
           this.refreshCurrentView();
         }));
 
-        // Users
-        this.unsubs.push(onSnapshot(collection(db, "users"), snap => {
+        // Users (Admin sees all students; Students ONLY see Admin)
+        const meNow = (await getDoc(doc(db, "users", uid))).data();
+        const usersQuery = meNow?.role === "admin"
+          ? collection(db, "users")
+          : query(collection(db, "users"), where("role", "==", "admin"));
+        this.unsubs.push(onSnapshot(usersQuery, snap => {
           this.state.users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           this.updateLandingStats();
           if (["messages", "admin", "dashboard"].includes(this.view)) this.refreshCurrentView();
@@ -1568,7 +1572,6 @@
         }));
 
         // Admin-only listeners
-        const meNow = (await getDoc(doc(db, "users", uid))).data();
         if (meNow?.role === "admin") {
           this.unsubs.push(onSnapshot(query(collection(db, "resetRequests"), orderBy("createdAt", "desc")), snap => {
             this.state.resetRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1756,7 +1759,10 @@
             <div class="card stat-card"><div class="stat-ic"><i class="fa-solid fa-file-pdf"></i></div><div><strong>${myNotes.length}</strong><span>My Uploads</span></div></div>
             <div class="card stat-card"><div class="stat-ic"><i class="fa-solid fa-download"></i></div><div><strong>${totalDownloads}</strong><span>My Downloads</span></div></div>
             <div class="card stat-card"><div class="stat-ic"><i class="fa-solid fa-bookmark"></i></div><div><strong>${savedCount}</strong><span>Saved Notes</span></div></div>
-            <div class="card stat-card"><div class="stat-ic"><i class="fa-solid fa-users"></i></div><div><strong>${this.state.users.length}</strong><span>Members</span></div></div>
+            ${me.role === "admin"
+              ? `<div class="card stat-card"><div class="stat-ic"><i class="fa-solid fa-users"></i></div><div><strong>${this.state.users.length}</strong><span>Members</span></div></div>`
+              : `<div class="card stat-card"><div class="stat-ic"><i class="fa-solid fa-book"></i></div><div><strong>${visibleNotes.length}</strong><span>Shared Notes</span></div></div>`
+            }
           </div>
 
           ${anns.length ? `
@@ -2204,7 +2210,7 @@
         });
       },
 
-      // VIEW: Messages (Red Light + Delete for Everyone + Clear Chat + Emoji + Photo + Voice Alert)
+      // VIEW: Messages (Students ONLY see & message Admin; Admin sees & messages all Students)
       renderMessages(reattach = true) {
         const me = this.state.me;
         if (!this.hasPerm("canChat")) {
@@ -2216,25 +2222,28 @@
             </div>`;
           return;
         }
-        const peers = this.state.users.filter(u => u.id !== me.id);
+        // Admin can message everyone; Students can ONLY see and message Admin
+        const peers = me.role === "admin"
+          ? this.state.users.filter(u => u.id !== me.id)
+          : this.state.users.filter(u => u.role === "admin" && u.id !== me.id);
         if (!peers.length) {
           document.getElementById("view-messages").innerHTML = `
             <div class="card empty">
               <i class="fa-regular fa-comments"></i>
-              <h3>No other members yet</h3>
-              <p>Once more students join NoteSphere, you can chat here!</p>
+              <h3>${me.role === "admin" ? "No students joined yet" : "Admin not available"}</h3>
+              <p>${me.role === "admin" ? "Once students join NoteSphere, you can chat with them here!" : "You can message the Admin here once Admin is active."}</p>
             </div>`;
           return;
         }
-        if (!this.chatPeerId || !this.user(this.chatPeerId)) this.chatPeerId = peers[0].id;
-        const peer = this.user(this.chatPeerId);
+        if (!this.chatPeerId || !peers.some(p => p.id === this.chatPeerId)) this.chatPeerId = peers[0].id;
+        const peer = peers.find(p => p.id === this.chatPeerId);
         const emojis = ["😀","😂","😍","🥰","😎","🔥","❤️","👍","🙏","🎉","📚","✅","👏","🤝","😮","😢","💯","🚀"];
         const avHtml = u => u.avatarUrl ? `<img src="${U.esc(u.avatarUrl)}" alt="DP"/>` : U.initials(u.fullName);
 
         document.getElementById("view-messages").innerHTML = `
           <div class="chat-grid ${this.mobileChatOpen ? "m-chat" : "m-list"}">
             <div class="chat-pane">
-              <div class="chat-head"><strong>Conversations</strong><span class="pill pill-primary">${peers.length}</span></div>
+              <div class="chat-head"><strong>${me.role === "admin" ? "All Students" : "Admin Support"}</strong><span class="pill pill-primary">${peers.length}</span></div>
               <div class="chat-list">
                 ${peers.map(p => {
                   const unreadCnt = this.getUnreadFromPeer(p.id);
@@ -2314,6 +2323,9 @@
           const inp = document.getElementById("chatInp");
           const t = inp.value.trim();
           if (!t) return;
+          if (me.role !== "admin" && peer.role !== "admin") {
+            return this.toast("Students can only message the Admin.", "error");
+          }
           inp.value = "";
           document.getElementById("emojiPop")?.classList.add("hidden");
           await setDoc(doc(db, "conversations", cid), {
@@ -2329,6 +2341,10 @@
       },
 
       openChatPeer(peerId) {
+        const target = this.user(peerId);
+        if (this.state.me?.role !== "admin" && target?.role !== "admin") {
+          return this.toast("Students can only message the Admin.", "error");
+        }
         this.chatPeerId = peerId;
         this.mobileChatOpen = true;
         this.clearUnreadForPeer(peerId);
@@ -2353,6 +2369,9 @@
         if (!file.type.startsWith("image/")) return this.toast("Please choose an image file.", "error");
         const me = this.state.me, peer = this.user(this.chatPeerId);
         if (!peer) return;
+        if (me.role !== "admin" && peer.role !== "admin") {
+          return this.toast("Students can only message the Admin.", "error");
+        }
 
         this.setLoading(true);
         try {
