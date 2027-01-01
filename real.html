@@ -1,0 +1,2856 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NoteSphere – By Shivam Kumar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-2: #7c3aed;
+      --primary-soft: rgba(79, 70, 229, 0.12);
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --text-2: #475569;
+      --text-3: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+      --radius: 16px;
+      --sb-w: 260px;
+      --bnav-h: 64px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --text-2: #cbd5e1;
+      --text-3: #94a3b8;
+      --border: #1f2937;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100vh;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.5);
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+    .btn-success {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; border-radius: 10px; }
+    .btn-lg { padding: 13px 22px; font-size: 0.96rem; }
+    .btn-block { width: 100%; }
+
+    .icon-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--primary-soft); color: var(--primary); }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    textarea.form-control { resize: vertical; min-height: 86px; }
+
+    .pw-wrap { position: relative; }
+    .pw-wrap .form-control { padding-right: 44px; }
+    .pw-eye {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      color: var(--text-3);
+    }
+
+    /* Cards, Pills, Badges */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); }
+    .pill-success { background: rgba(16, 185, 129, 0.14); color: var(--success); }
+    .pill-warning { background: rgba(245, 158, 11, 0.14); color: var(--warning); }
+    .pill-danger { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
+    .pill-count {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+    }
+    .badge-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .red-light {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75);
+      animation: pulseRed 1.4s infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    @keyframes pulseRed {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+      70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .hint { font-size: 0.82rem; color: var(--text-3); }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar-sm { width: 34px; height: 34px; font-size: 0.78rem; }
+    .avatar-lg { width: 82px; height: 82px; font-size: 1.8rem; }
+
+    /* Brand */
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.5);
+    }
+
+    /* Landing Page */
+    .lp-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .lp-nav { background: rgba(17, 24, 39, 0.84); }
+    .lp-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .lp-hero {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 52px 18px 40px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .lp-hero h1 {
+      font-size: clamp(2rem, 4.8vw, 3.25rem);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 14px 0;
+    }
+    .grad-text {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .lp-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 26px;
+    }
+    .lp-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .lp-stat strong { display: block; font-size: 1.35rem; color: var(--primary); }
+    .lp-stat span { font-size: 0.76rem; color: var(--text-3); }
+
+    .lp-section { max-width: 1140px; margin: 0 auto; padding: 34px 18px; }
+    .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 20px; }
+    .feat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+    }
+    .lp-footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 18px;
+      text-align: center;
+      color: var(--text-3);
+      font-size: 0.86rem;
+      margin-top: 24px;
+    }
+
+    /* Auth Page */
+    .auth-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px 14px;
+      background: radial-gradient(circle at top right, var(--primary-soft), transparent 45%), var(--bg);
+    }
+    .auth-card { width: 100%; max-width: 440px; padding: 26px 22px; }
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 5px;
+      border-radius: 12px;
+      margin: 16px 0;
+    }
+    .seg-tabs button {
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-2);
+      transition: all 0.2s;
+    }
+    .seg-tabs button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    /* App Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--sb-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      z-index: 50;
+      transition: transform 0.25s ease;
+    }
+    .sb-nav { display: flex; flex-direction: column; gap: 4px; margin-top: 18px; flex: 1; overflow-y: auto; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-2);
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-item i { width: 20px; text-align: center; font-size: 1rem; }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      box-shadow: 0 8px 18px -8px rgba(79, 70, 229, 0.6);
+    }
+    .sb-foot {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .main-col { flex: 1; margin-left: var(--sb-w); min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    [data-theme="dark"] .topbar { background: rgba(17, 24, 39, 0.86); }
+    .content { padding: 20px 18px 40px; max-width: 1160px; width: 100%; margin: 0 auto; }
+
+    /* Dashboard & Notes */
+    .welcome {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .welcome h2 { font-size: 1.3rem; font-weight: 800; }
+    .welcome p { font-size: 0.85rem; opacity: 0.9; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-card { display: flex; align-items: center; gap: 12px; padding: 15px; }
+    .stat-ic {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .stat-card strong { display: block; font-size: 1.3rem; line-height: 1.1; }
+    .stat-card span { font-size: 0.78rem; color: var(--text-3); }
+
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+    .note-card { display: flex; flex-direction: column; gap: 10px; transition: transform 0.2s; }
+    .note-card:hover { transform: translateY(-2px); }
+    .note-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .note-title { font-weight: 700; font-size: 1rem; line-height: 1.35; }
+    .note-desc { font-size: 0.84rem; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .note-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .filter-bar .form-control { flex: 1; min-width: 170px; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 28px 16px;
+      text-align: center;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 14px;
+    }
+    .dropzone:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .dropzone i { font-size: 2rem; color: var(--primary); margin-bottom: 8px; }
+
+    /* Chat */
+    .chat-grid { display: grid; grid-template-columns: 280px 1fr; gap: 14px; height: calc(100vh - 125px); min-height: 480px; }
+    .chat-pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .chat-head {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chat-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .chat-user {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      text-align: left;
+      transition: background 0.15s;
+    }
+    .chat-user:hover { background: var(--surface-2); }
+    .chat-user.active { background: var(--primary-soft); }
+
+    .chat-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg);
+    }
+    .bubble {
+      max-width: 82%;
+      padding: 9px 13px;
+      border-radius: 14px;
+      font-size: 0.89rem;
+      word-break: break-word;
+      position: relative;
+    }
+    .bubble.in { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .bubble.out {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .bubble-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+    .bubble small { font-size: 0.68rem; opacity: 0.78; }
+    .msg-del-btn {
+      opacity: 0.75;
+      font-size: 0.72rem;
+      padding: 2px 5px;
+      border-radius: 6px;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .msg-del-btn:hover { opacity: 1; background: rgba(0, 0, 0, 0.16); }
+    .chat-img { max-width: 220px; max-height: 220px; border-radius: 10px; display: block; margin-bottom: 6px; cursor: pointer; object-fit: cover; }
+
+    .chat-input-bar {
+      position: relative;
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+    }
+    .emoji-pop {
+      position: absolute;
+      bottom: 62px;
+      left: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      z-index: 20;
+    }
+    .emoji-pop button { font-size: 1.25rem; padding: 5px; border-radius: 8px; }
+    .emoji-pop button:hover { background: var(--surface-2); }
+
+    /* PDF Viewer */
+    .pdf-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .pdf-stage {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 360px;
+      max-height: 62vh;
+      overflow: auto;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+    }
+    #pdfCanvas { max-width: 100%; height: auto; border-radius: 8px; box-shadow: var(--shadow); }
+
+    /* Modals, Toasts, Loader */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      padding: 14px;
+      z-index: 80;
+    }
+    .modal-bg.open { display: grid; }
+    .modal-box {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .modal-sm { max-width: 440px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+
+    .toast-box {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 330px;
+    }
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 0.86rem;
+      font-weight: 600;
+      animation: slideIn 0.2s ease;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+
+    .loader-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(3px);
+      display: none;
+      place-items: center;
+      z-index: 130;
+    }
+    .loader-bg.open { display: grid; }
+    .spinner {
+      width: 46px;
+      height: 46px;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Empty & Tables */
+    .empty { text-align: center; padding: 36px 16px; color: var(--text-3); }
+    .empty i { font-size: 2.2rem; color: var(--primary); opacity: 0.7; margin-bottom: 10px; }
+    .empty h3 { color: var(--text); margin-bottom: 4px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-3); }
+
+    .perm-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .perm-chip {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-3);
+    }
+    .perm-chip.on { background: rgba(16, 185, 129, 0.14); color: var(--success); border-color: rgba(16, 185, 129, 0.35); }
+
+    /* Mobile Bottom Nav & Overlay */
+    .bnav {
+      display: none;
+      position: fixed;
+      inset: auto 0 0 0;
+      height: calc(var(--bnav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 45;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .bnav button {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-3);
+    }
+    .bnav button i { font-size: 1.15rem; }
+    .bnav button.active { color: var(--primary); }
+    .bnav .bnav-red { position: absolute; top: 7px; right: calc(50% - 16px); }
+
+    .sb-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 48; }
+    .sb-overlay.open { display: block; }
+    .mobile-only { display: none; }
+
+    @media (max-width: 900px) {
+      .lp-hero { grid-template-columns: 1fr; padding-top: 28px; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-col { margin-left: 0; }
+      .bnav { display: grid; }
+      .mobile-only { display: grid; }
+      .content { padding: 14px 12px 92px; }
+      .chat-grid { grid-template-columns: 1fr; height: calc(100vh - 156px); min-height: 440px; }
+      .chat-grid.m-list .chat-pane:last-child { display: none; }
+      .chat-grid.m-chat .chat-pane:first-child { display: none; }
+      .chat-pane { height: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast & Loader -->
+  <div id="toastBox" class="toast-box"></div>
+  <div id="loaderBg" class="loader-bg"><div class="spinner"></div></div>
+
+  <!-- LANDING PAGE -->
+  <div id="landingPage">
+    <header class="lp-nav">
+      <div class="lp-inner">
+        <div class="brand">
+          <div class="brand-icon"><i class="fa-solid fa-book-open-reader"></i></div>
+          <span>NoteSphere</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="icon-btn" onclick="App.toggleTheme()" title="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+          <button class="btn btn-secondary btn-sm" onclick="App.showAuth('student')">Log In</button>
+          <button class="btn btn-primary btn-sm" onclick="App.showAuth('student', 'signup')">Join Free</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="lp-hero">
+      <div>
+        <span class="pill pill-primary"><i class="fa-solid fa-sparkles"></i> Student Notes & Community Platform</span>
+        <h1>Share Knowledge. <span class="grad-text">Connect Minds.</span> Grow Together.</h1>
+        <p class="hint" style="font-size:1rem; max-width:540px;">
+          Upload, preview, and download high-quality PDF study notes, chat with classmates in real time, and stay updated with live announcements on NoteSphere.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:22px;">
+          <button class="btn btn-primary btn-lg" onclick="App.showAuth('student', 'signup')"><i class="fa-solid fa-rocket"></i> Get Started</button>
+          <button class="btn btn-secondary btn-lg" onclick="App.showAuth('admin')"><i class="fa-solid fa-shield-halved"></i> Admin Portal</button>
+        </div>
+        <div class="lp-stats">
+          <div class="lp-stat"><strong id="lpNotesCount">0</strong><span>Shared PDFs</span></div>
+          <div class="lp-stat"><strong id="lpUsersCount">0</strong><span>Students</span></div>
+          <div class="lp-stat"><strong id="lpDownloadsCount">0</strong><span>Downloads</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:24px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+          <strong>NoteSphere Highlights</strong>
+          <span class="pill pill-success"><i class="fa-solid fa-circle-check"></i> Live</span>
+        </div>
+        <div style="display:grid; gap:12px;">
+          <div style="display:flex; gap:12px; align-items:flex-start;">
+            <div class="feat-icon" style="margin:0;"><i class="fa-solid fa-file-pdf"></i></div>
+            <div><strong>Instant In-App PDF Viewer</strong><p class="hint">Read PDFs right inside the website with zoom & 1-click download.</p></div>
+          </div>
+          <div style="display:flex; gap:12px; align-items:flex-start;">
+            <div class="feat-icon" style="margin:0;"><i class="fa-regular fa-comments"></i></div>
+            <div><strong>Real-Time Student Chat</strong><p class="hint">Send messages, emojis & photos with instant voice alerts.</p></div>
+          </div>
+          <div style="display:flex; gap:12px; align-items:flex-start;">
+            <div class="feat-icon" style="margin:0;"><i class="fa-solid fa-shield-halved"></i></div>
+            <div><strong>Full Admin Moderation</strong><p class="hint">Single Admin controls user permissions, resets & PDF approvals.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-section">
+      <h2 style="font-size:1.5rem; font-weight:800;">Everything Students Need</h2>
+      <p class="hint">Built mobile-first for fast studying on phones, tablets, and desktops.</p>
+      <div class="feat-grid">
+        <div class="card"><div class="feat-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div><strong>Custom Subject Uploads</strong><p class="hint" style="margin-top:6px;">Choose or manually type any subject & share PDF notes cleanly.</p></div>
+        <div class="card"><div class="feat-icon"><i class="fa-solid fa-magnifying-glass"></i></div><strong>Smart Explore & Bookmarks</strong><p class="hint" style="margin-top:6px;">Search by title, filter by subject, like, comment & save notes.</p></div>
+        <div class="card"><div class="feat-icon"><i class="fa-solid fa-bell"></i></div><strong>Live Voice Notifications</strong><p class="hint" style="margin-top:6px;">Never miss a message or announcement with sound & red-light alerts.</p></div>
+        <div class="card"><div class="feat-icon"><i class="fa-solid fa-user-circle"></i></div><strong>Custom Student Profiles</strong><p class="hint" style="margin-top:6px;">Upload your DP, write your bio, and manage all your notes.</p></div>
+      </div>
+    </section>
+
+    <footer class="lp-footer">
+      <p><strong>NoteSphere</strong> · Share Knowledge. Connect Minds. Grow Together.</p>
+      <p style="margin-top:6px;">Designed &amp; Developed with ❤️ by Shivam Kumar</p>
+    </footer>
+  </div>
+
+  <!-- AUTH PAGE -->
+  <div id="authPage" class="auth-wrap hidden">
+    <div class="card auth-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <div class="brand" style="cursor:pointer;" onclick="App.showLanding()">
+          <div class="brand-icon"><i class="fa-solid fa-book-open-reader"></i></div>
+          <span>NoteSphere</span>
+        </div>
+        <button class="icon-btn" onclick="App.toggleTheme()" title="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+      </div>
+      <p class="hint">Share Knowledge. Connect Minds. Grow Together.</p>
+
+      <!-- Portal Switch: Student vs Admin -->
+      <div class="seg-tabs">
+        <button id="portalStudentBtn" class="active" onclick="App.switchPortal('student')"><i class="fa-solid fa-user-graduate"></i> Student</button>
+        <button id="portalAdminBtn" onclick="App.switchPortal('admin')"><i class="fa-solid fa-shield-halved"></i> Admin</button>
+      </div>
+
+      <!-- STUDENT AUTH -->
+      <div id="studentAuthBox">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button id="stTabLogin" class="btn btn-primary btn-sm" style="flex:1;" onclick="App.switchStudentTab('login')">Log In</button>
+          <button id="stTabSignup" class="btn btn-secondary btn-sm" style="flex:1;" onclick="App.switchStudentTab('signup')">Sign Up</button>
+          <button id="stTabReset" class="btn btn-secondary btn-sm" onclick="App.switchStudentTab('reset')">Forgot?</button>
+        </div>
+
+        <!-- Student Login -->
+        <form id="studentLoginForm" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input id="stLoginUser" class="form-control" placeholder="Enter your username" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="pw-wrap">
+              <input id="stLoginPass" type="password" class="form-control" placeholder="Enter your password" required />
+              <button type="button" class="pw-eye" onclick="App.togglePw('stLoginPass', this)"><i class="fa-regular fa-eye"></i></button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-right-to-bracket"></i> Log In</button>
+        </form>
+
+        <!-- Student Signup -->
+        <form id="studentSignupForm" class="hidden" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input id="stSignupUser" class="form-control" placeholder="Choose a username (e.g. rahul_01)" required minlength="3" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="pw-wrap">
+              <input id="stSignupPass" type="password" class="form-control" placeholder="Create password (min 6 chars)" required minlength="6" />
+              <button type="button" class="pw-eye" onclick="App.togglePw('stSignupPass', this)"><i class="fa-regular fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <div class="pw-wrap">
+              <input id="stSignupPass2" type="password" class="form-control" placeholder="Re-enter password" required minlength="6" />
+              <button type="button" class="pw-eye" onclick="App.togglePw('stSignupPass2', this)"><i class="fa-regular fa-eye"></i></button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-user-plus"></i> Create Student Account</button>
+        </form>
+
+        <!-- Student Forgot Password -->
+        <form id="studentResetForm" class="hidden" autocomplete="off">
+          <p class="hint" style="margin-bottom:12px;">Forgot your password? Enter your username and the Admin will reset it and send your new password directly to you.</p>
+          <div class="form-group">
+            <label class="form-label">Your Username</label>
+            <input id="stResetUser" class="form-control" placeholder="Enter your username" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Note / Message to Admin (Optional)</label>
+            <input id="stResetNote" class="form-control" placeholder="e.g. Please reset my password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-paper-plane"></i> Send Reset Request</button>
+        </form>
+      </div>
+
+      <!-- ADMIN AUTH (Manual Entry Only) -->
+      <div id="adminAuthBox" class="hidden">
+        <div style="margin-bottom:12px;">
+          <span class="pill pill-danger"><i class="fa-solid fa-lock"></i> Single Admin Access Only</span>
+        </div>
+        <form id="adminLoginForm" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label">Admin Contact Number</label>
+            <input id="adLoginPhone" class="form-control" type="tel" value="" placeholder="Enter admin contact number" required autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Admin Password</label>
+            <div class="pw-wrap">
+              <input id="adLoginPass" type="password" class="form-control" value="" placeholder="Enter admin password" required autocomplete="new-password" />
+              <button type="button" class="pw-eye" onclick="App.togglePw('adLoginPass', this)"><i class="fa-regular fa-eye"></i></button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-shield-halved"></i> Log In as Admin</button>
+        </form>
+      </div>
+
+      <p class="hint" style="text-align:center; margin-top:16px; font-size:0.78rem;">
+        Designed &amp; Developed with ❤️ by Shivam Kumar
+      </p>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="app-shell hidden">
+    <div id="sbOverlay" class="sb-overlay" onclick="App.toggleSidebar(false)"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-book-open-reader"></i></div>
+        <span>NoteSphere</span>
+      </div>
+
+      <nav class="sb-nav">
+        <button class="nav-item active" data-view="dashboard" onclick="App.go('dashboard')"><i class="fa-solid fa-house"></i> Dashboard</button>
+        <button class="nav-item" data-view="explore" onclick="App.go('explore')"><i class="fa-solid fa-compass"></i> Explore Notes</button>
+        <button class="nav-item" data-view="upload" onclick="App.go('upload')"><i class="fa-solid fa-cloud-arrow-up"></i> Upload PDF</button>
+        <button class="nav-item" data-view="messages" onclick="App.go('messages')">
+          <i class="fa-regular fa-comments"></i> Messages
+          <span id="sbMsgLight" class="red-light hidden" style="margin-left:auto;"></span>
+          <span id="sbMsgCount" class="pill-count hidden" style="margin-left:4px;">0</span>
+        </button>
+        <button class="nav-item" data-view="notifications" onclick="App.go('notifications')">
+          <i class="fa-regular fa-bell"></i> Notifications
+          <span id="sbNotifCount" class="pill-count hidden" style="margin-left:auto;">0</span>
+        </button>
+        <button class="nav-item" data-view="profile" onclick="App.go('profile')"><i class="fa-regular fa-user"></i> Profile</button>
+        <button id="sbAdminNav" class="nav-item hidden" data-view="admin" onclick="App.go('admin')">
+          <i class="fa-solid fa-shield-halved"></i> Admin Panel
+          <span id="sbAdminBadge" class="pill-count hidden" style="margin-left:auto;">0</span>
+        </button>
+      </nav>
+
+      <div class="sb-foot">
+        <div id="sbAvatar" class="avatar avatar-sm" style="cursor:pointer;" onclick="App.go('profile')">NS</div>
+        <div style="min-width:0; flex:1; cursor:pointer;" onclick="App.go('profile')">
+          <strong id="sbName" style="display:block; font-size:0.86rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">User</strong>
+          <span id="sbRole" class="hint" style="font-size:0.74rem;">Student</span>
+        </div>
+        <button class="icon-btn" style="width:34px; height:34px;" onclick="App.logout()" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="icon-btn mobile-only" onclick="App.toggleSidebar(true)" title="Menu"><i class="fa-solid fa-bars"></i></button>
+          <strong id="pageTitle" style="font-size:1.05rem;">Dashboard</strong>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button id="soundBtn" class="icon-btn" onclick="App.toggleSound()" title="Voice & Sound Alerts"><i class="fa-solid fa-volume-high"></i></button>
+          <button class="icon-btn" onclick="App.go('notifications')" title="Notifications">
+            <i class="fa-regular fa-bell"></i>
+            <span id="topNotifBadge" class="badge-dot hidden">0</span>
+          </button>
+          <button class="icon-btn" onclick="App.toggleTheme()" title="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="view-dashboard" class="view-pane"></section>
+        <section id="view-explore" class="view-pane hidden"></section>
+        <section id="view-upload" class="view-pane hidden"></section>
+        <section id="view-messages" class="view-pane hidden"></section>
+        <section id="view-notifications" class="view-pane hidden"></section>
+        <section id="view-profile" class="view-pane hidden"></section>
+        <section id="view-admin" class="view-pane hidden"></section>
+
+        <footer class="lp-footer" style="margin-top:34px; padding:18px 0 8px;">
+          Designed &amp; Developed with ❤️ by Shivam Kumar
+        </footer>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bnav">
+      <button data-view="dashboard" class="active" onclick="App.go('dashboard')"><i class="fa-solid fa-house"></i><span>Home</span></button>
+      <button data-view="explore" onclick="App.go('explore')"><i class="fa-solid fa-compass"></i><span>Explore</span></button>
+      <button data-view="upload" onclick="App.go('upload')"><i class="fa-solid fa-circle-plus"></i><span>Upload</span></button>
+      <button data-view="messages" onclick="App.go('messages')">
+        <span id="bnavMsgLight" class="red-light bnav-red hidden"></span>
+        <i class="fa-regular fa-comments"></i><span>Chat</span>
+      </button>
+      <button data-view="profile" onclick="App.go('profile')"><i class="fa-regular fa-user"></i><span>Profile</span></button>
+    </nav>
+  </div>
+
+  <!-- Note Viewer / Photo Modal -->
+  <div id="noteModal" class="modal-bg" onclick="if(event.target===this) App.closeModal('noteModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="noteModalTitle" style="font-size:1.05rem;">PDF Viewer</strong>
+        <button class="icon-btn" style="width:34px; height:34px;" onclick="App.closeModal('noteModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="noteModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Generic Confirmation / Action Dialog -->
+  <div id="dialogModal" class="modal-bg" onclick="if(event.target===this) App.closeModal('dialogModal')">
+    <div class="modal-box modal-sm">
+      <div class="modal-head">
+        <strong id="dialogTitle">Confirm</strong>
+        <button class="icon-btn" style="width:34px; height:34px;" onclick="App.closeModal('dialogModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="dialogBody"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      collection,
+      query,
+      where,
+      orderBy,
+      onSnapshot,
+      serverTimestamp,
+      increment,
+      arrayUnion,
+      arrayRemove
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDH2YcC9KgY9ugXkxRCJaX_7ZecfVlUZvE",
+      authDomain: "mylibrary-f8342.firebaseapp.com",
+      projectId: "mylibrary-f8342",
+      storageBucket: "mylibrary-f8342.firebasestorage.app",
+      messagingSenderId: "538126744121",
+      appId: "1:538126744121:web:11eb6609fe6ce1a2656be8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    // Single Admin Credentials
+    const ADMIN_PHONE = "7352283304";
+    const ADMIN_PASS = "Shivam@123";
+    const ADMIN_EMAIL = "admin_7352283304@notesphere.app";
+
+    // Utility Helpers
+    const U = {
+      esc(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      },
+      initials(name) {
+        const p = String(name || "NS").trim().split(/\s+/);
+        return ((p[0]?.[0] || "N") + (p[1]?.[0] || p[0]?.[1] || "S")).toUpperCase();
+      },
+      cleanUser(u) {
+        return String(u || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+      },
+      userEmail(username) {
+        return `${U.cleanUser(username)}@notesphere.app`;
+      },
+      convId(a, b) {
+        return [a, b].sort().join("__");
+      },
+      bytes(n) {
+        const b = Number(n) || 0;
+        if (b < 1024) return b + " B";
+        if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+        return (b / 1048576).toFixed(2) + " MB";
+      },
+      time(ts) {
+        if (!ts) return "Just now";
+        const d = ts.toDate ? ts.toDate() : new Date(ts);
+        if (isNaN(d.getTime())) return "Just now";
+        const diff = Math.floor((Date.now() - d.getTime()) / 1000);
+        if (diff < 60) return "Just now";
+        if (diff < 3600) return Math.floor(diff / 60) + "m ago";
+        if (diff < 86400) return Math.floor(diff / 3600) + "h ago";
+        return d.toLocaleDateString();
+      }
+    };
+
+    const App = {
+      view: "dashboard",
+      profileTab: "uploaded",
+      adminTab: "users",
+      exploreSearch: "",
+      exploreSubject: "All",
+      exploreSort: "latest",
+      chatPeerId: null,
+      mobileChatOpen: false,
+      uploadFile: null,
+      activeNoteId: null,
+      activePdfBlobUrl: null,
+      activePdfDoc: null,
+      pdfZoom: 1.0,
+      pdfPage: 1,
+      pdfTotalPages: 1,
+      soundEnabled: true,
+      notifsReady: false,
+      seenNotifIds: new Set(),
+      chatMsgsReady: false,
+      seenMsgIds: new Set(),
+      unsubs: [],
+      msgUnsub: null,
+      commentUnsub: null,
+      state: {
+        me: null,
+        users: [],
+        notes: [],
+        conversations: [],
+        notifications: [],
+        announcements: [],
+        logs: [],
+        resetRequests: [],
+        messages: [],
+        platform: { requirePdfApproval: false }
+      },
+
+      init() {
+        const savedTheme = localStorage.getItem("ns_theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+
+        document.getElementById("studentLoginForm")?.addEventListener("submit", e => {
+          e.preventDefault();
+          this.studentLogin();
+        });
+        document.getElementById("studentSignupForm")?.addEventListener("submit", e => {
+          e.preventDefault();
+          this.studentSignup();
+        });
+        document.getElementById("studentResetForm")?.addEventListener("submit", e => {
+          e.preventDefault();
+          this.submitResetRequest();
+        });
+        document.getElementById("adminLoginForm")?.addEventListener("submit", e => {
+          e.preventDefault();
+          this.adminLogin();
+        });
+
+        // Public landing stats snapshot
+        this.loadPublicStats();
+
+        // Auth state listener
+        onAuthStateChanged(auth, async user => {
+          this.clearListeners();
+          if (!user) {
+            this.state.me = null;
+            this.showLanding();
+            return;
+          }
+          await this.bootUser(user);
+        });
+      },
+
+      async loadPublicStats() {
+        try {
+          const [nSnap, uSnap] = await Promise.all([
+            getDocs(collection(db, "notes")),
+            getDocs(collection(db, "users"))
+          ]);
+          let dl = 0;
+          nSnap.forEach(d => dl += Number(d.data().downloads || 0));
+          const elN = document.getElementById("lpNotesCount");
+          const elU = document.getElementById("lpUsersCount");
+          const elD = document.getElementById("lpDownloadsCount");
+          if (elN) elN.textContent = nSnap.size;
+          if (elU) elU.textContent = uSnap.size;
+          if (elD) elD.textContent = dl;
+        } catch {}
+      },
+
+      updateLandingStats() {
+        const elN = document.getElementById("lpNotesCount");
+        const elU = document.getElementById("lpUsersCount");
+        const elD = document.getElementById("lpDownloadsCount");
+        if (elN) elN.textContent = this.state.notes.length;
+        if (elU) elU.textContent = this.state.users.length;
+        if (elD) elD.textContent = this.state.notes.reduce((a, n) => a + (Number(n.downloads) || 0), 0);
+      },
+
+      // UI Helpers
+      toggleTheme() {
+        const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("ns_theme", cur);
+      },
+      toggleSound() {
+        this.soundEnabled = !this.soundEnabled;
+        const btn = document.getElementById("soundBtn");
+        if (btn) btn.innerHTML = `<i class="fa-solid fa-volume-${this.soundEnabled ? "high" : "xmark"}"></i>`;
+        this.toast(this.soundEnabled ? "Voice & Sound Alerts ON" : "Voice & Sound Alerts Muted", "success");
+      },
+      togglePw(id, btn) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const isPw = el.type === "password";
+        el.type = isPw ? "text" : "password";
+        btn.innerHTML = `<i class="fa-regular fa-eye${isPw ? "-slash" : ""}"></i>`;
+      },
+      setLoading(on) {
+        document.getElementById("loaderBg")?.classList.toggle("open", !!on);
+      },
+      toast(msg, type = "info") {
+        const box = document.getElementById("toastBox");
+        if (!box) return;
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      },
+      closeModal(id) {
+        document.getElementById(id)?.classList.remove("open");
+        if (id === "noteModal" && this.commentUnsub) {
+          this.commentUnsub();
+          this.commentUnsub = null;
+        }
+      },
+      toggleSidebar(open) {
+        document.getElementById("sidebar")?.classList.toggle("open", open);
+        document.getElementById("sbOverlay")?.classList.toggle("open", open);
+      },
+
+      // Voice + Chime Alert
+      playVoiceAlert(spokenText) {
+        if (!this.soundEnabled) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.18);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.25);
+        } catch {}
+        try {
+          if (spokenText && "speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(spokenText);
+            utter.rate = 1.05;
+            utter.volume = 0.9;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch {}
+      },
+
+      // Navigation between Landing, Auth, App
+      showLanding() {
+        document.getElementById("landingPage")?.classList.remove("hidden");
+        document.getElementById("authPage")?.classList.add("hidden");
+        document.getElementById("appShell")?.classList.add("hidden");
+      },
+      showAuth(portal = "student", tab = "login") {
+        document.getElementById("landingPage")?.classList.add("hidden");
+        document.getElementById("authPage")?.classList.remove("hidden");
+        document.getElementById("appShell")?.classList.add("hidden");
+        this.switchPortal(portal);
+        if (portal === "student") this.switchStudentTab(tab);
+      },
+      enterApp() {
+        document.getElementById("landingPage")?.classList.add("hidden");
+        document.getElementById("authPage")?.classList.add("hidden");
+        document.getElementById("appShell")?.classList.remove("hidden");
+      },
+      switchPortal(portal) {
+        const isAd = portal === "admin";
+        document.getElementById("portalStudentBtn")?.classList.toggle("active", !isAd);
+        document.getElementById("portalAdminBtn")?.classList.toggle("active", isAd);
+        document.getElementById("studentAuthBox")?.classList.toggle("hidden", isAd);
+        document.getElementById("adminAuthBox")?.classList.toggle("hidden", !isAd);
+        if (isAd) {
+          const p = document.getElementById("adLoginPhone");
+          const pw = document.getElementById("adLoginPass");
+          if (p) p.value = "";
+          if (pw) pw.value = "";
+        }
+      },
+      switchStudentTab(tab) {
+        document.getElementById("studentLoginForm")?.classList.toggle("hidden", tab !== "login");
+        document.getElementById("studentSignupForm")?.classList.toggle("hidden", tab !== "signup");
+        document.getElementById("studentResetForm")?.classList.toggle("hidden", tab !== "reset");
+        ["Login", "Signup", "Reset"].forEach(k => {
+          const btn = document.getElementById("stTab" + k);
+          if (!btn) return;
+          const active = tab === k.toLowerCase();
+          btn.className = `btn btn-${active ? "primary" : "secondary"} btn-sm`;
+        });
+      },
+
+      // AUTH: Student Signup
+      async studentSignup() {
+        const rawUser = document.getElementById("stSignupUser").value.trim();
+        const username = U.cleanUser(rawUser);
+        const pass = document.getElementById("stSignupPass").value;
+        const pass2 = document.getElementById("stSignupPass2").value;
+
+        if (username.length < 3) return this.toast("Username must be at least 3 valid characters.", "error");
+        if (username === "admin") return this.toast("This username is reserved.", "error");
+        if (pass.length < 6) return this.toast("Password must be at least 6 characters.", "error");
+        if (pass !== pass2) return this.toast("Passwords do not match.", "error");
+
+        this.setLoading(true);
+        try {
+          const email = U.userEmail(username);
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await setDoc(doc(db, "users", cred.user.uid), {
+            fullName: rawUser,
+            username,
+            role: "student",
+            status: "approved",
+            bio: "Student on NoteSphere",
+            avatarUrl: "",
+            plainPassword: pass,
+            authPassword: pass,
+            savedNotes: [],
+            permissions: { canUpload: true, canDownload: true, canChat: true, canComment: true },
+            createdAt: serverTimestamp()
+          });
+          await this.notifyAdmin(`New student signed up: @${username}`);
+          await this.log(`Student @${username} signed up`, "auth");
+          document.getElementById("studentSignupForm")?.reset();
+          this.toast("Account created! Welcome to NoteSphere.", "success");
+        } catch (err) {
+          const msg = err.code === "auth/email-already-in-use" ? "Username already taken." : err.message;
+          this.toast(msg, "error");
+        } finally {
+          this.setLoading(false);
+        }
+      },
+
+      // AUTH: Student Login (supports Admin-reset passwords too)
+      async studentLogin() {
+        const username = U.cleanUser(document.getElementById("stLoginUser").value);
+        const pass = document.getElementById("stLoginPass").value;
+        if (!username || !pass) return this.toast("Enter username and password.", "error");
+
+        this.setLoading(true);
+        try {
+          const email = U.userEmail(username);
+          let loginPass = pass;
+
+          // Check if Admin changed this user's password in Firestore
+          const uq = await getDocs(query(collection(db, "users"), where("username", "==", username)));
+          if (!uq.empty) {
+            const uData = uq.docs[0].data();
+            if (uData.status === "suspended") {
+              this.setLoading(false);
+              return this.toast("Your account is suspended by Admin.", "error");
+            }
+            if (uData.plainPassword && uData.plainPassword === pass && uData.authPassword) {
+              loginPass = uData.authPassword;
+            }
+          }
+
+          await signInWithEmailAndPassword(auth, email, loginPass);
+          await this.notifyAdmin(`Student logged in: @${username}`);
+          await this.log(`Student @${username} logged in`, "auth");
+          document.getElementById("studentLoginForm")?.reset();
+          this.toast("Welcome back!", "success");
+        } catch (err) {
+          this.toast("Invalid username or password.", "error");
+        } finally {
+          this.setLoading(false);
+        }
+      },
+
+      // AUTH: Student Forgot Password Request
+      async submitResetRequest() {
+        const username = U.cleanUser(document.getElementById("stResetUser").value);
+        const note = document.getElementById("stResetNote").value.trim();
+        if (!username) return this.toast("Enter your username.", "error");
+
+        this.setLoading(true);
+        try {
+          const uq = await getDocs(query(collection(db, "users"), where("username", "==", username)));
+          if (uq.empty) {
+            this.setLoading(false);
+            return this.toast("No account found with that username.", "error");
+          }
+          const uDoc = uq.docs[0];
+          await addDoc(collection(db, "resetRequests"), {
+            userId: uDoc.id,
+            username,
+            fullName: uDoc.data().fullName || username,
+            note: note || "Requested password reset",
+            status: "pending",
+            createdAt: serverTimestamp()
+          });
+          await this.notifyAdmin(`Password reset requested by @${username}`);
+          document.getElementById("studentResetForm")?.reset();
+          this.toast("Reset request sent to Admin!", "success");
+          this.switchStudentTab("login");
+        } catch (err) {
+          this.toast("Could not send request: " + err.message, "error");
+        } finally {
+          this.setLoading(false);
+        }
+      },
+
+      // AUTH: Single Admin Login (Manual Entry Only)
+      async adminLogin() {
+        const phone = document.getElementById("adLoginPhone").value.replace(/\D/g, "");
+        const pass = document.getElementById("adLoginPass").value;
+
+        if (phone !== ADMIN_PHONE || pass !== ADMIN_PASS) {
+          return this.toast("Invalid Admin Contact Number or Password.", "error");
+        }
+
+        this.setLoading(true);
+        try {
+          let cred;
+          try {
+            cred = await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASS);
+          } catch (err) {
+            if (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") {
+              cred = await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASS);
+            } else {
+              throw err;
+            }
+          }
+          await setDoc(doc(db, "users", cred.user.uid), {
+            fullName: "Shivam Kumar (Admin)",
+            username: "admin",
+            contactNumber: ADMIN_PHONE,
+            role: "admin",
+            status: "approved",
+            plainPassword: ADMIN_PASS,
+            authPassword: ADMIN_PASS,
+            permissions: { canUpload: true, canDownload: true, canChat: true, canComment: true }
+          }, { merge: true });
+          document.getElementById("adminLoginForm")?.reset();
+          await this.log("Admin logged in", "admin");
+          this.toast("Welcome, Admin Shivam Kumar!", "success");
+        } catch (err) {
+          this.toast("Admin login failed: " + err.message, "error");
+        } finally {
+          this.setLoading(false);
+        }
+      },
+
+      async logout() {
+        this.clearListeners();
+        await signOut(auth);
+        this.toast("Logged out.", "info");
+      },
+
+      // Boot Authenticated User & Live Listeners
+      async bootUser(fbUser) {
+        const uid = fbUser.uid;
+        const snap = await getDoc(doc(db, "users", uid));
+        if (!snap.exists()) {
+          const isAdmin = fbUser.email === ADMIN_EMAIL;
+          await setDoc(doc(db, "users", uid), {
+            fullName: isAdmin ? "Shivam Kumar (Admin)" : (fbUser.email?.split("@")[0] || "Student"),
+            username: isAdmin ? "admin" : (fbUser.email?.split("@")[0] || "student"),
+            role: isAdmin ? "admin" : "student",
+            status: "approved",
+            bio: "Member of NoteSphere",
+            avatarUrl: "",
+            savedNotes: [],
+            permissions: { canUpload: true, canDownload: true, canChat: true, canComment: true },
+            createdAt: serverTimestamp()
+          });
+        }
+
+        this.notifsReady = false;
+        this.seenNotifIds.clear();
+
+        // Live Me listener
+        this.unsubs.push(onSnapshot(doc(db, "users", uid), d => {
+          if (!d.exists()) return;
+          this.state.me = { id: d.id, ...d.data() };
+          if (this.state.me.status === "suspended" && this.state.me.role !== "admin") {
+            this.toast("Account suspended by Admin.", "error");
+            this.logout();
+            return;
+          }
+          this.syncChrome();
+          this.enterApp();
+          this.refreshCurrentView();
+        }));
+
+        // Users
+        this.unsubs.push(onSnapshot(collection(db, "users"), snap => {
+          this.state.users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          this.updateLandingStats();
+          if (["messages", "admin", "dashboard"].includes(this.view)) this.refreshCurrentView();
+        }));
+
+        // Notes
+        this.unsubs.push(onSnapshot(query(collection(db, "notes"), orderBy("createdAt", "desc")), snap => {
+          this.state.notes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          this.updateLandingStats();
+          if (["dashboard", "explore", "profile", "admin"].includes(this.view)) this.refreshCurrentView();
+        }));
+
+        // Conversations (for Red Light Unread indicator)
+        this.unsubs.push(onSnapshot(query(collection(db, "conversations"), where("participants", "array-contains", uid)), snap => {
+          this.state.conversations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          this.syncBadges();
+          if (this.view === "messages") this.renderMessages(false);
+        }));
+
+        // Notifications
+        this.unsubs.push(onSnapshot(query(collection(db, "notifications"), where("userId", "==", uid)), snap => {
+          const list = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          if (this.notifsReady) {
+            list.forEach(n => {
+              if (!this.seenNotifIds.has(n.id) && !n.read) {
+                this.toast(n.message, "info");
+                this.playVoiceAlert(n.message);
+              }
+            });
+          }
+          list.forEach(n => this.seenNotifIds.add(n.id));
+          this.notifsReady = true;
+          this.state.notifications = list;
+          this.syncBadges();
+          if (this.view === "notifications") this.renderNotifications();
+        }));
+
+        // Announcements
+        this.unsubs.push(onSnapshot(query(collection(db, "announcements"), orderBy("createdAt", "desc")), snap => {
+          this.state.announcements = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          if (["dashboard", "admin"].includes(this.view)) this.refreshCurrentView();
+        }));
+
+        // Platform Settings
+        this.unsubs.push(onSnapshot(doc(db, "settings", "platform"), d => {
+          this.state.platform = d.exists() ? d.data() : { requirePdfApproval: false };
+          if (this.view === "admin") this.renderAdmin();
+        }));
+
+        // Admin-only listeners
+        const meNow = (await getDoc(doc(db, "users", uid))).data();
+        if (meNow?.role === "admin") {
+          this.unsubs.push(onSnapshot(query(collection(db, "resetRequests"), orderBy("createdAt", "desc")), snap => {
+            this.state.resetRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            this.syncBadges();
+            if (this.view === "admin") this.renderAdmin();
+          }));
+          this.unsubs.push(onSnapshot(query(collection(db, "logs"), orderBy("createdAt", "desc")), snap => {
+            this.state.logs = snap.docs.map(d => ({ id: d.id, ...d.data() })).slice(0, 60);
+            if (this.view === "admin") this.renderAdmin();
+          }));
+        }
+      },
+
+      clearListeners() {
+        this.unsubs.forEach(fn => { try { fn(); } catch {} });
+        this.unsubs = [];
+        if (this.msgUnsub) { try { this.msgUnsub(); } catch {} this.msgUnsub = null; }
+        if (this.commentUnsub) { try { this.commentUnsub(); } catch {} this.commentUnsub = null; }
+      },
+
+      // Helpers
+      user(id) {
+        return this.state.users.find(u => u.id === id);
+      },
+      hasPerm(key) {
+        if (!this.state.me) return false;
+        if (this.state.me.role === "admin") return true;
+        return this.state.me.permissions?.[key] !== false;
+      },
+      async notify(userId, message) {
+        try {
+          await addDoc(collection(db, "notifications"), {
+            userId,
+            message,
+            read: false,
+            createdAt: serverTimestamp()
+          });
+        } catch {}
+      },
+      async notifyAdmin(message) {
+        try {
+          const aq = await getDocs(query(collection(db, "users"), where("role", "==", "admin")));
+          for (const d of aq.docs) {
+            await this.notify(d.id, message);
+          }
+        } catch {}
+      },
+      async log(text, type = "info") {
+        try {
+          await addDoc(collection(db, "logs"), {
+            text,
+            type,
+            by: this.state.me?.username || "system",
+            createdAt: serverTimestamp()
+          });
+        } catch {}
+      },
+
+      syncChrome() {
+        const me = this.state.me;
+        if (!me) return;
+        const av = document.getElementById("sbAvatar");
+        if (av) av.innerHTML = me.avatarUrl ? `<img src="${U.esc(me.avatarUrl)}" alt="DP"/>` : U.initials(me.fullName);
+        const nm = document.getElementById("sbName");
+        if (nm) nm.textContent = me.fullName || me.username;
+        const rl = document.getElementById("sbRole");
+        if (rl) rl.textContent = me.role === "admin" ? "Admin" : `@${me.username}`;
+        document.getElementById("sbAdminNav")?.classList.toggle("hidden", me.role !== "admin");
+        this.syncBadges();
+      },
+
+      syncBadges() {
+        const meId = this.state.me?.id;
+        const unread = this.state.notifications.filter(n => !n.read).length;
+        ["topNotifBadge", "sbNotifCount"].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = unread;
+          el.classList.toggle("hidden", unread === 0);
+        });
+
+        // Red light indicator for unread messages
+        const unreadMsgs = meId
+          ? this.state.conversations.reduce((sum, c) => sum + (Number(c.unread?.[meId]) || 0), 0)
+          : 0;
+        document.getElementById("sbMsgLight")?.classList.toggle("hidden", unreadMsgs === 0);
+        document.getElementById("bnavMsgLight")?.classList.toggle("hidden", unreadMsgs === 0);
+        const sbCount = document.getElementById("sbMsgCount");
+        if (sbCount) {
+          sbCount.textContent = unreadMsgs;
+          sbCount.classList.toggle("hidden", unreadMsgs === 0);
+        }
+
+        const pendingResets = this.state.resetRequests.filter(r => r.status === "pending").length;
+        const ab = document.getElementById("sbAdminBadge");
+        if (ab) {
+          ab.textContent = pendingResets;
+          ab.classList.toggle("hidden", pendingResets === 0);
+        }
+      },
+
+      getUnreadFromPeer(peerId) {
+        const meId = this.state.me?.id;
+        if (!meId || !peerId) return 0;
+        const cid = U.convId(meId, peerId);
+        const conv = this.state.conversations.find(c => c.id === cid);
+        return Number(conv?.unread?.[meId]) || 0;
+      },
+
+      async clearUnreadForPeer(peerId) {
+        const meId = this.state.me?.id;
+        if (!meId || !peerId) return;
+        const cid = U.convId(meId, peerId);
+        try {
+          await setDoc(doc(db, "conversations", cid), { unread: { [meId]: 0 } }, { merge: true });
+        } catch {}
+      },
+
+      // Router
+      go(view) {
+        if (view === "admin" && this.state.me?.role !== "admin") {
+          return this.toast("Admin access only.", "error");
+        }
+        this.view = view;
+        this.toggleSidebar(false);
+        if (view !== "messages") this.mobileChatOpen = false;
+
+        document.querySelectorAll(".view-pane").forEach(p => p.classList.add("hidden"));
+        document.getElementById("view-" + view)?.classList.remove("hidden");
+
+        document.querySelectorAll(".nav-item, .bnav button").forEach(b => {
+          b.classList.toggle("active", b.dataset.view === view);
+        });
+
+        const titles = {
+          dashboard: "Dashboard",
+          explore: "Explore Notes",
+          upload: "Upload PDF",
+          messages: "Messages",
+          notifications: "Notifications",
+          profile: "My Profile",
+          admin: "Admin Panel"
+        };
+        const pt = document.getElementById("pageTitle");
+        if (pt) pt.textContent = titles[view] || "NoteSphere";
+        this.refreshCurrentView();
+      },
+
+      refreshCurrentView() {
+        if (!this.state.me) return;
+        if (this.view === "dashboard") this.renderDashboard();
+        else if (this.view === "explore") this.renderExplore();
+        else if (this.view === "upload") this.renderUpload();
+        else if (this.view === "messages") this.renderMessages(true);
+        else if (this.view === "notifications") this.renderNotifications();
+        else if (this.view === "profile") this.renderProfile();
+        else if (this.view === "admin") this.renderAdmin();
+      },
+
+      // VIEW: Dashboard
+      renderDashboard() {
+        const me = this.state.me;
+        const visibleNotes = this.state.notes.filter(n => n.status !== "pending" || n.authorId === me.id || me.role === "admin");
+        const myNotes = visibleNotes.filter(n => n.authorId === me.id);
+        const totalDownloads = myNotes.reduce((a, n) => a + (Number(n.downloads) || 0), 0);
+        const savedCount = (me.savedNotes || []).length;
+        const anns = this.state.announcements.slice(0, 3);
+        const avHtml = me.avatarUrl ? `<img src="${U.esc(me.avatarUrl)}" alt="DP"/>` : U.initials(me.fullName);
+
+        document.getElementById("view-dashboard").innerHTML = `
+          <div class="welcome">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div class="avatar" style="width:54px; height:54px; border:2px solid rgba(255,255,255,0.6); cursor:pointer;" onclick="App.go('profile')" title="Change Profile Photo">${avHtml}</div>
+              <div>
+                <h2>Welcome, ${U.esc(me.fullName)}!</h2>
+                <p>NoteSphere · Share Knowledge. Connect Minds. Grow Together.</p>
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" style="background:#fff; color:var(--primary);" onclick="App.go('upload')">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Upload PDF
+            </button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="card stat-card"><div class="stat-ic"><i class="fa-solid fa-file-pdf"></i></div><div><strong>${myNotes.length}</strong><span>My Uploads</span></div></div>
+            <div class="card stat-card"><div class="stat-ic"><i class="fa-solid fa-download"></i></div><div><strong>${totalDownloads}</strong><span>My Downloads</span></div></div>
+            <div class="card stat-card"><div class="stat-ic"><i class="fa-solid fa-bookmark"></i></div><div><strong>${savedCount}</strong><span>Saved Notes</span></div></div>
+            <div class="card stat-card"><div class="stat-ic"><i class="fa-solid fa-users"></i></div><div><strong>${this.state.users.length}</strong><span>Members</span></div></div>
+          </div>
+
+          ${anns.length ? `
+            <div class="card" style="margin-bottom:18px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <strong><i class="fa-solid fa-bullhorn" style="color:var(--primary);"></i> Announcements</strong>
+              </div>
+              <div style="display:grid; gap:8px;">
+                ${anns.map(a => `
+                  <div style="padding:10px 12px; border-radius:12px; background:var(--surface-2);">
+                    <strong>${U.esc(a.title)}</strong>
+                    <p class="hint" style="margin-top:2px;">${U.esc(a.body)}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <h3 style="font-size:1.05rem;">Latest Shared Notes</h3>
+            <button class="btn btn-secondary btn-sm" onclick="App.go('explore')">Explore All</button>
+          </div>
+          ${visibleNotes.length
+            ? `<div class="notes-grid">${visibleNotes.slice(0, 6).map(n => this.noteCard(n)).join("")}</div>`
+            : `<div class="card empty"><i class="fa-regular fa-folder-open"></i><h3>No PDFs shared yet</h3><p>Be the first to upload study notes!</p></div>`
+          }
+        `;
+      },
+
+      // Note Card Component
+      noteCard(n) {
+        const me = this.state.me;
+        const liked = (n.likes || []).includes(me.id);
+        const saved = (me.savedNotes || []).includes(n.id);
+        const isAdmin = me.role === "admin";
+        return `
+          <div class="card note-card">
+            <div class="note-head">
+              <span class="pill pill-primary">${U.esc(n.subject || "General")}</span>
+              ${n.status === "pending"
+                ? `<span class="pill pill-warning">Pending</span>`
+                : `<span class="hint">${U.bytes(n.fileSize)}</span>`}
+            </div>
+            <div class="note-title">${U.esc(n.title)}</div>
+            <div class="note-desc">${U.esc(n.description || "PDF Study Notes")}</div>
+            <div class="hint" style="font-size:0.76rem;">
+              <i class="fa-regular fa-user"></i> ${U.esc(n.authorName || "Student")} · ${U.time(n.createdAt)}
+            </div>
+            <div class="note-actions">
+              <button class="btn btn-primary btn-sm" onclick="App.openNote('${n.id}')"><i class="fa-regular fa-eye"></i> Open</button>
+              <button class="btn btn-secondary btn-sm" onclick="App.downloadNote('${n.id}')"><i class="fa-solid fa-download"></i> ${n.downloads || 0}</button>
+              <button class="btn btn-secondary btn-sm" style="${liked ? 'color:var(--danger);' : ''}" onclick="App.toggleLike('${n.id}')">
+                <i class="fa-${liked ? 'solid' : 'regular'} fa-heart"></i> ${(n.likes || []).length}
+              </button>
+              <button class="btn btn-secondary btn-sm" style="${saved ? 'color:var(--primary);' : ''}" onclick="App.toggleSave('${n.id}')">
+                <i class="fa-${saved ? 'solid' : 'regular'} fa-bookmark"></i>
+              </button>
+              ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="App.confirmDeleteNote('${n.id}')" title="Delete PDF (Admin Only)"><i class="fa-solid fa-trash"></i></button>` : ""}
+            </div>
+          </div>
+        `;
+      },
+
+      // VIEW: Explore
+      renderExplore() {
+        const me = this.state.me;
+        const visible = this.state.notes.filter(n => n.status !== "pending" || n.authorId === me.id || me.role === "admin");
+        const subjects = ["All", ...Array.from(new Set(visible.map(n => n.subject).filter(Boolean)))];
+
+        let list = visible.filter(n => {
+          const q = this.exploreSearch.toLowerCase();
+          const matchQ = !q ||
+            (n.title || "").toLowerCase().includes(q) ||
+            (n.subject || "").toLowerCase().includes(q) ||
+            (n.description || "").toLowerCase().includes(q) ||
+            (n.tags || "").toLowerCase().includes(q);
+          const matchS = this.exploreSubject === "All" || n.subject === this.exploreSubject;
+          return matchQ && matchS;
+        });
+
+        if (this.exploreSort === "downloads") list.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
+        else if (this.exploreSort === "likes") list.sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0));
+
+        document.getElementById("view-explore").innerHTML = `
+          <div class="filter-bar">
+            <input class="form-control" placeholder="Search notes, subjects, tags..." value="${U.esc(this.exploreSearch)}" oninput="App.exploreSearch=this.value; App.renderExplore();" />
+            <select class="form-control" style="max-width:200px;" onchange="App.exploreSubject=this.value; App.renderExplore();">
+              ${subjects.map(s => `<option value="${U.esc(s)}" ${s === this.exploreSubject ? "selected" : ""}>${U.esc(s)}</option>`).join("")}
+            </select>
+            <select class="form-control" style="max-width:180px;" onchange="App.exploreSort=this.value; App.renderExplore();">
+              <option value="latest" ${this.exploreSort === "latest" ? "selected" : ""}>Latest</option>
+              <option value="downloads" ${this.exploreSort === "downloads" ? "selected" : ""}>Most Downloaded</option>
+              <option value="likes" ${this.exploreSort === "likes" ? "selected" : ""}>Most Liked</option>
+            </select>
+          </div>
+          ${list.length
+            ? `<div class="notes-grid">${list.map(n => this.noteCard(n)).join("")}</div>`
+            : `<div class="card empty"><i class="fa-solid fa-magnifying-glass"></i><h3>No matching notes</h3><p>Try a different keyword or upload a new PDF.</p></div>`
+          }
+        `;
+      },
+
+      // VIEW: Upload PDF (Chunked Base64 Storage for 100% reliable in-app view & download)
+      renderUpload() {
+        if (!this.hasPerm("canUpload")) {
+          document.getElementById("view-upload").innerHTML = `
+            <div class="card empty">
+              <i class="fa-solid fa-lock"></i>
+              <h3>Upload Permission Disabled</h3>
+              <p>The Admin has disabled PDF uploads for your account.</p>
+            </div>`;
+          return;
+        }
+        const suggestions = ["Computer Science", "Mathematics", "Physics", "Chemistry", "Biology", "Commerce", "Law", "UPSC / Govt Exams", "Engineering"];
+        document.getElementById("view-upload").innerHTML = `
+          <div class="card" style="max-width:680px; margin:0 auto;">
+            <h3 style="margin-bottom:4px;">Upload PDF Study Notes</h3>
+            <p class="hint" style="margin-bottom:16px;">Choose a subject or type your own custom subject manually.</p>
+            <form id="uploadForm">
+              <div class="dropzone" onclick="document.getElementById('pdfInput').click()">
+                <i class="fa-solid fa-file-pdf"></i>
+                <div id="pdfFileLabel"><strong>Tap to select a PDF file</strong><div class="hint">PDF only · Max 8 MB</div></div>
+                <input type="file" id="pdfInput" accept="application/pdf,.pdf" class="hidden" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Note Title *</label>
+                <input id="upTitle" class="form-control" placeholder="e.g. Data Structures Complete Unit 1-5" required />
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group">
+                  <label class="form-label">Subject (Select or Type Manually) *</label>
+                  <input id="upSubject" class="form-control" list="subjectList" placeholder="Type any subject..." required />
+                  <datalist id="subjectList">
+                    ${suggestions.map(s => `<option value="${s}"></option>`).join("")}
+                  </datalist>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Category</label>
+                  <input id="upCategory" class="form-control" placeholder="e.g. Handwritten, Exam Prep" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea id="upDesc" class="form-control" placeholder="What does this PDF cover?"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Tags (comma separated)</label>
+                <input id="upTags" class="form-control" placeholder="e.g. semester3, important, viva" />
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-cloud-arrow-up"></i> Upload PDF</button>
+            </form>
+          </div>
+        `;
+
+        this.uploadFile = null;
+        document.getElementById("pdfInput").onchange = e => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) {
+            return this.toast("Only PDF files are allowed.", "error");
+          }
+          if (f.size > 8 * 1024 * 1024) {
+            return this.toast("PDF must be 8 MB or smaller.", "error");
+          }
+          this.uploadFile = f;
+          document.getElementById("pdfFileLabel").innerHTML = `<strong>${U.esc(f.name)}</strong><div class="hint">${U.bytes(f.size)} · Ready to upload</div>`;
+        };
+
+        document.getElementById("uploadForm").onsubmit = async e => {
+          e.preventDefault();
+          if (!this.uploadFile) return this.toast("Please select a PDF file first.", "error");
+
+          const title = document.getElementById("upTitle").value.trim();
+          const subject = document.getElementById("upSubject").value.trim();
+          const category = document.getElementById("upCategory").value.trim() || "Notes";
+          const description = document.getElementById("upDesc").value.trim();
+          const tags = document.getElementById("upTags").value.trim();
+          if (!title || !subject) return this.toast("Title and Subject are required.", "error");
+
+          this.setLoading(true);
+          try {
+            const base64 = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result).split(",")[1]);
+              reader.onerror = reject;
+              reader.readAsDataURL(this.uploadFile);
+            });
+
+            const chunkSize = 600000;
+            const totalChunks = Math.ceil(base64.length / chunkSize);
+            const me = this.state.me;
+            const status = (me.role !== "admin" && this.state.platform?.requirePdfApproval) ? "pending" : "approved";
+
+            const noteRef = await addDoc(collection(db, "notes"), {
+              title,
+              subject,
+              category,
+              description,
+              tags,
+              fileName: this.uploadFile.name,
+              fileSize: this.uploadFile.size,
+              totalChunks,
+              authorId: me.id,
+              authorName: me.fullName || me.username,
+              downloads: 0,
+              likes: [],
+              status,
+              createdAt: serverTimestamp()
+            });
+
+            for (let i = 0; i < totalChunks; i++) {
+              await setDoc(doc(db, "notes", noteRef.id, "chunks", String(i).padStart(4, "0")), {
+                index: i,
+                data: base64.slice(i * chunkSize, (i + 1) * chunkSize)
+              });
+            }
+
+            await this.log(`Uploaded PDF: ${title}`, "upload");
+            if (status === "pending") {
+              await this.notifyAdmin(`New PDF waiting for approval: ${title}`);
+              this.toast("PDF uploaded! Waiting for Admin approval.", "info");
+            } else {
+              this.toast("PDF uploaded successfully!", "success");
+            }
+            this.uploadFile = null;
+            this.go("explore");
+          } catch (err) {
+            this.toast("Upload failed: " + err.message, "error");
+          } finally {
+            this.setLoading(false);
+          }
+        };
+      },
+
+      // Fetch PDF Bytes from Chunks
+      async fetchPdfBytes(noteId) {
+        const snap = await getDocs(collection(db, "notes", noteId, "chunks"));
+        if (snap.empty) throw new Error("PDF data not found.");
+        const chunks = snap.docs.map(d => d.data()).sort((a, b) => a.index - b.index);
+        const b64 = chunks.map(c => c.data).join("");
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      },
+
+      // Open PDF Inside Website with PDF.js + Comments
+      async openNote(id) {
+        const n = this.state.notes.find(x => x.id === id);
+        if (!n) return;
+        this.activeNoteId = id;
+        this.pdfZoom = 1.0;
+        this.pdfPage = 1;
+        this.activePdfDoc = null;
+        if (this.activePdfBlobUrl) {
+          URL.revokeObjectURL(this.activePdfBlobUrl);
+          this.activePdfBlobUrl = null;
+        }
+
+        document.getElementById("noteModalTitle").textContent = n.title;
+        document.getElementById("noteModalBody").innerHTML = `
+          <div class="pdf-bar">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="App.stepPdfPage(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+              <span id="pdfPageInfo" class="hint" style="font-weight:600;">Loading...</span>
+              <button class="btn btn-secondary btn-sm" onclick="App.stepPdfPage(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="App.zoomPdf(-0.2)"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+              <button class="btn btn-secondary btn-sm" onclick="App.zoomPdf(0.2)"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="App.openPdfFullTab()"><i class="fa-solid fa-up-right-from-square"></i> Full View</button>
+              <button class="btn btn-primary btn-sm" onclick="App.downloadNote('${n.id}')"><i class="fa-solid fa-download"></i> Download</button>
+              ${this.state.me?.role === "admin" ? `<button class="btn btn-danger btn-sm" onclick="App.confirmDeleteNote('${n.id}')"><i class="fa-solid fa-trash"></i> Delete</button>` : ""}
+            </div>
+          </div>
+
+          <div class="pdf-stage" id="pdfStage">
+            <canvas id="pdfCanvas"></canvas>
+          </div>
+
+          <div style="margin-top:16px;">
+            <strong style="display:block; margin-bottom:8px;">Comments</strong>
+            ${this.hasPerm("canComment") ? `
+              <form id="commentForm" style="display:flex; gap:8px; margin-bottom:10px;">
+                <input id="commentInp" class="form-control" placeholder="Write a comment..." required />
+                <button class="btn btn-primary btn-sm" type="submit">Post</button>
+              </form>
+            ` : `<p class="hint">Commenting is disabled for your account.</p>`}
+            <div id="commentsList" style="display:grid; gap:8px;"></div>
+          </div>
+        `;
+        document.getElementById("noteModal")?.classList.add("open");
+
+        // Comments listener
+        if (this.commentUnsub) this.commentUnsub();
+        this.commentUnsub = onSnapshot(query(collection(db, "notes", id, "comments"), orderBy("createdAt", "desc")), snap => {
+          const list = document.getElementById("commentsList");
+          if (!list) return;
+          if (snap.empty) {
+            list.innerHTML = `<p class="hint">No comments yet.</p>`;
+            return;
+          }
+          list.innerHTML = snap.docs.map(d => {
+            const c = d.data();
+            return `<div style="padding:9px 12px; border-radius:10px; background:var(--surface-2);">
+              <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
+                <strong>${U.esc(c.authorName)}</strong><span class="hint">${U.time(c.createdAt)}</span>
+              </div>
+              <p style="font-size:0.86rem; margin-top:3px;">${U.esc(c.text)}</p>
+            </div>`;
+          }).join("");
+        });
+
+        const cf = document.getElementById("commentForm");
+        if (cf) {
+          cf.onsubmit = async e => {
+            e.preventDefault();
+            const inp = document.getElementById("commentInp");
+            const text = inp.value.trim();
+            if (!text) return;
+            inp.value = "";
+            await addDoc(collection(db, "notes", id, "comments"), {
+              authorId: this.state.me.id,
+              authorName: this.state.me.fullName || this.state.me.username,
+              text,
+              createdAt: serverTimestamp()
+            });
+          };
+        }
+
+        // Load PDF into PDF.js
+        try {
+          const bytes = await this.fetchPdfBytes(id);
+          const blob = new Blob([bytes], { type: "application/pdf" });
+          this.activePdfBlobUrl = URL.createObjectURL(blob);
+
+          const task = window.pdfjsLib.getDocument({ data: bytes });
+          this.activePdfDoc = await task.promise;
+          this.pdfTotalPages = this.activePdfDoc.numPages;
+          this.pdfPage = 1;
+          await this.renderPdfPage();
+        } catch (err) {
+          const stage = document.getElementById("pdfStage");
+          if (stage) stage.innerHTML = `<div class="empty"><p>Preview unavailable: ${U.esc(err.message)}</p></div>`;
+        }
+      },
+
+      async renderPdfPage() {
+        if (!this.activePdfDoc) return;
+        const page = await this.activePdfDoc.getPage(this.pdfPage);
+        const viewport = page.getViewport({ scale: this.pdfZoom * 1.25 });
+        const canvas = document.getElementById("pdfCanvas");
+        if (!canvas) return;
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+        const info = document.getElementById("pdfPageInfo");
+        if (info) info.textContent = `Page ${this.pdfPage} / ${this.pdfTotalPages}`;
+      },
+      stepPdfPage(delta) {
+        if (!this.activePdfDoc) return;
+        const next = this.pdfPage + delta;
+        if (next < 1 || next > this.pdfTotalPages) return;
+        this.pdfPage = next;
+        this.renderPdfPage();
+      },
+      zoomPdf(delta) {
+        if (!this.activePdfDoc) return;
+        this.pdfZoom = Math.min(2.4, Math.max(0.6, +(this.pdfZoom + delta).toFixed(2)));
+        this.renderPdfPage();
+      },
+      openPdfFullTab() {
+        if (!this.activePdfBlobUrl) return this.toast("PDF is still loading...", "info");
+        window.open(this.activePdfBlobUrl, "_blank");
+      },
+
+      async downloadNote(id) {
+        if (!this.hasPerm("canDownload")) return this.toast("Download permission disabled by Admin.", "error");
+        const n = this.state.notes.find(x => x.id === id);
+        if (!n) return;
+        this.setLoading(true);
+        try {
+          const bytes = await this.fetchPdfBytes(id);
+          const blob = new Blob([bytes], { type: "application/pdf" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = n.fileName || `${n.title}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          await updateDoc(doc(db, "notes", id), { downloads: increment(1) });
+          this.toast("Download started!", "success");
+        } catch (err) {
+          this.toast("Download failed: " + err.message, "error");
+        } finally {
+          this.setLoading(false);
+        }
+      },
+
+      async toggleLike(id) {
+        const n = this.state.notes.find(x => x.id === id);
+        if (!n) return;
+        const liked = (n.likes || []).includes(this.state.me.id);
+        await updateDoc(doc(db, "notes", id), {
+          likes: liked ? arrayRemove(this.state.me.id) : arrayUnion(this.state.me.id)
+        });
+      },
+
+      async toggleSave(id) {
+        const saved = (this.state.me.savedNotes || []).includes(id);
+        await updateDoc(doc(db, "users", this.state.me.id), {
+          savedNotes: saved ? arrayRemove(id) : arrayUnion(id)
+        });
+        this.toast(saved ? "Removed from saved." : "Saved to your library!", "success");
+      },
+
+      // Image Compression Helper (for DP & Chat Photos)
+      compressImage(file, maxW = 600, quality = 0.72) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = reject;
+          reader.onload = e => {
+            const img = new Image();
+            img.onerror = reject;
+            img.onload = () => {
+              const scale = Math.min(1, maxW / Math.max(img.width, img.height));
+              const c = document.createElement("canvas");
+              c.width = Math.round(img.width * scale);
+              c.height = Math.round(img.height * scale);
+              c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+              resolve(c.toDataURL("image/jpeg", quality));
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      },
+
+      // VIEW: Messages (Red Light + Delete for Everyone + Clear Chat + Emoji + Photo + Voice Alert)
+      renderMessages(reattach = true) {
+        const me = this.state.me;
+        if (!this.hasPerm("canChat")) {
+          document.getElementById("view-messages").innerHTML = `
+            <div class="card empty">
+              <i class="fa-solid fa-lock"></i>
+              <h3>Chat Permission Disabled</h3>
+              <p>The Admin has disabled chat for your account.</p>
+            </div>`;
+          return;
+        }
+        const peers = this.state.users.filter(u => u.id !== me.id);
+        if (!peers.length) {
+          document.getElementById("view-messages").innerHTML = `
+            <div class="card empty">
+              <i class="fa-regular fa-comments"></i>
+              <h3>No other members yet</h3>
+              <p>Once more students join NoteSphere, you can chat here!</p>
+            </div>`;
+          return;
+        }
+        if (!this.chatPeerId || !this.user(this.chatPeerId)) this.chatPeerId = peers[0].id;
+        const peer = this.user(this.chatPeerId);
+        const emojis = ["😀","😂","😍","🥰","😎","🔥","❤️","👍","🙏","🎉","📚","✅","👏","🤝","😮","😢","💯","🚀"];
+        const avHtml = u => u.avatarUrl ? `<img src="${U.esc(u.avatarUrl)}" alt="DP"/>` : U.initials(u.fullName);
+
+        document.getElementById("view-messages").innerHTML = `
+          <div class="chat-grid ${this.mobileChatOpen ? "m-chat" : "m-list"}">
+            <div class="chat-pane">
+              <div class="chat-head"><strong>Conversations</strong><span class="pill pill-primary">${peers.length}</span></div>
+              <div class="chat-list">
+                ${peers.map(p => {
+                  const unreadCnt = this.getUnreadFromPeer(p.id);
+                  return `
+                  <button class="chat-user ${p.id === peer.id ? "active" : ""}" onclick="App.openChatPeer('${p.id}')">
+                    <div class="avatar avatar-sm">${avHtml(p)}</div>
+                    <div style="min-width:0; flex:1;">
+                      <strong style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${U.esc(p.fullName)}</strong>
+                      <div class="hint">@${U.esc(p.username)}</div>
+                    </div>
+                    ${unreadCnt > 0 ? `<span class="red-light" title="New message"></span><span class="pill pill-danger" style="padding:2px 7px;">${unreadCnt}</span>` : ""}
+                  </button>
+                `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="chat-pane">
+              <div class="chat-head">
+                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                  <button class="icon-btn mobile-only" style="width:34px; height:34px;" onclick="App.mobileChatOpen=false; App.renderMessages(false);" title="Back"><i class="fa-solid fa-arrow-left"></i></button>
+                  <div class="avatar avatar-sm">${avHtml(peer)}</div>
+                  <div style="min-width:0;">
+                    <strong style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${U.esc(peer.fullName)}</strong>
+                    <div class="hint" style="font-size:0.74rem;">@${U.esc(peer.username)}</div>
+                  </div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="App.confirmClearChat()" title="Clear Chat"><i class="fa-solid fa-broom"></i> Clear</button>
+              </div>
+              <div class="chat-msgs" id="chatBox"><span class="hint">Loading messages...</span></div>
+              <form class="chat-input-bar" id="chatForm">
+                <div id="emojiPop" class="emoji-pop hidden">
+                  ${emojis.map(em => `<button type="button" onclick="App.insertEmoji('${em}')">${em}</button>`).join("")}
+                </div>
+                <button type="button" class="icon-btn" onclick="App.toggleEmojiPop()" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
+                <button type="button" class="icon-btn" onclick="document.getElementById('chatPhotoInp').click()" title="Send Photo"><i class="fa-regular fa-image"></i></button>
+                <input type="file" id="chatPhotoInp" accept="image/*" class="hidden" onchange="App.sendChatPhoto(this)" />
+                <input id="chatInp" class="form-control" placeholder="Type a message..." autocomplete="off" />
+                <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-paper-plane"></i></button>
+              </form>
+            </div>
+          </div>
+        `;
+
+        const cid = U.convId(me.id, peer.id);
+        if (this.mobileChatOpen || window.innerWidth > 900) {
+          this.clearUnreadForPeer(peer.id);
+        }
+
+        if (reattach) {
+          if (this.msgUnsub) this.msgUnsub();
+          this.chatMsgsReady = false;
+          this.seenMsgIds.clear();
+          this.msgUnsub = onSnapshot(query(collection(db, "conversations", cid, "messages"), orderBy("createdAt", "asc")), snap => {
+            const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (this.chatMsgsReady) {
+              list.forEach(m => {
+                if (!this.seenMsgIds.has(m.id) && m.fromId !== me.id) {
+                  this.playVoiceAlert(`New message from ${peer.fullName}`);
+                  if (this.view === "messages" && (this.mobileChatOpen || window.innerWidth > 900)) {
+                    this.clearUnreadForPeer(peer.id);
+                  }
+                }
+              });
+            }
+            list.forEach(m => this.seenMsgIds.add(m.id));
+            this.chatMsgsReady = true;
+            this.state.messages = list;
+            this.paintChatMsgs();
+          });
+        } else {
+          this.paintChatMsgs();
+        }
+
+        document.getElementById("chatForm").onsubmit = async e => {
+          e.preventDefault();
+          const inp = document.getElementById("chatInp");
+          const t = inp.value.trim();
+          if (!t) return;
+          inp.value = "";
+          document.getElementById("emojiPop")?.classList.add("hidden");
+          await setDoc(doc(db, "conversations", cid), {
+            participants: [me.id, peer.id],
+            updatedAt: serverTimestamp(),
+            unread: { [peer.id]: increment(1), [me.id]: 0 }
+          }, { merge: true });
+          await addDoc(collection(db, "conversations", cid, "messages"), {
+            fromId: me.id, toId: peer.id, text: t, createdAt: serverTimestamp()
+          });
+          this.notify(peer.id, `New message from ${me.fullName}: ${t.slice(0, 45)}`);
+        };
+      },
+
+      openChatPeer(peerId) {
+        this.chatPeerId = peerId;
+        this.mobileChatOpen = true;
+        this.clearUnreadForPeer(peerId);
+        this.renderMessages(true);
+      },
+
+      toggleEmojiPop() {
+        document.getElementById("emojiPop")?.classList.toggle("hidden");
+      },
+
+      insertEmoji(em) {
+        const inp = document.getElementById("chatInp");
+        if (!inp) return;
+        inp.value += em;
+        inp.focus();
+      },
+
+      async sendChatPhoto(input) {
+        const file = input.files?.[0];
+        input.value = "";
+        if (!file) return;
+        if (!file.type.startsWith("image/")) return this.toast("Please choose an image file.", "error");
+        const me = this.state.me, peer = this.user(this.chatPeerId);
+        if (!peer) return;
+
+        this.setLoading(true);
+        try {
+          const dataUrl = await this.compressImage(file, 760, 0.72);
+          const cid = U.convId(me.id, peer.id);
+          await setDoc(doc(db, "conversations", cid), {
+            participants: [me.id, peer.id],
+            updatedAt: serverTimestamp(),
+            unread: { [peer.id]: increment(1), [me.id]: 0 }
+          }, { merge: true });
+          await addDoc(collection(db, "conversations", cid, "messages"), {
+            fromId: me.id, toId: peer.id, text: "", imageUrl: dataUrl, createdAt: serverTimestamp()
+          });
+          this.notify(peer.id, `${me.fullName} sent you a photo.`);
+        } catch (err) {
+          this.toast("Photo send failed: " + err.message, "error");
+        } finally {
+          this.setLoading(false);
+        }
+      },
+
+      previewChatPhoto(src) {
+        document.getElementById("noteModalTitle").textContent = "Shared Photo";
+        document.getElementById("noteModalBody").innerHTML = `
+          <div style="text-align:center;">
+            <img src="${src}" style="max-width:100%; max-height:70vh; border-radius:12px;" alt="Shared Photo" />
+          </div>`;
+        document.getElementById("noteModal")?.classList.add("open");
+      },
+
+      paintChatMsgs() {
+        const box = document.getElementById("chatBox");
+        if (!box) return;
+        const me = this.state.me;
+        box.innerHTML = this.state.messages.length
+          ? this.state.messages.map(m => {
+              const canDel = m.fromId === me.id || me.role === "admin";
+              return `
+              <div class="bubble ${m.fromId === me.id ? "out" : "in"}">
+                ${m.imageUrl ? `<img class="chat-img" src="${m.imageUrl}" onclick="App.previewChatPhoto(this.src)" alt="Photo"/>` : ""}
+                ${m.text ? `<div>${U.esc(m.text)}</div>` : ""}
+                <div class="bubble-meta">
+                  <small>${U.time(m.createdAt)}</small>
+                  ${canDel ? `<button class="msg-del-btn" onclick="App.confirmDeleteMessage('${m.id}')" title="Delete for Everyone"><i class="fa-solid fa-trash"></i></button>` : ""}
+                </div>
+              </div>
+            `;
+            }).join("")
+          : `<div class="empty"><p>Say hi! 👋</p></div>`;
+        box.scrollTop = box.scrollHeight;
+      },
+
+      confirmDeleteMessage(msgId) {
+        document.getElementById("dialogTitle").textContent = "Delete Message for Everyone?";
+        document.getElementById("dialogBody").innerHTML = `
+          <p class="hint" style="margin-bottom:16px;">This message will be permanently deleted for both you and the receiver.</p>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button class="btn btn-secondary btn-sm" onclick="App.closeModal('dialogModal')">Cancel</button>
+            <button class="btn btn-danger btn-sm" onclick="App.deleteMessageForEveryone('${msgId}')">Delete for Everyone</button>
+          </div>
+        `;
+        document.getElementById("dialogModal")?.classList.add("open");
+      },
+
+      async deleteMessageForEveryone(msgId) {
+        const me = this.state.me, peer = this.user(this.chatPeerId);
+        if (!me || !peer) return;
+        const cid = U.convId(me.id, peer.id);
+        this.closeModal("dialogModal");
+        try {
+          await deleteDoc(doc(db, "conversations", cid, "messages", msgId));
+          this.toast("Message deleted for everyone.", "success");
+        } catch (err) {
+          this.toast("Could not delete message: " + err.message, "error");
+        }
+      },
+
+      confirmClearChat() {
+        const peer = this.user(this.chatPeerId);
+        if (!peer) return;
+        document.getElementById("dialogTitle").textContent = `Clear Chat with ${peer.fullName}?`;
+        document.getElementById("dialogBody").innerHTML = `
+          <p class="hint" style="margin-bottom:16px;">All messages and photos in this conversation will be permanently cleared for everyone.</p>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button class="btn btn-secondary btn-sm" onclick="App.closeModal('dialogModal')">Cancel</button>
+            <button class="btn btn-danger btn-sm" onclick="App.clearChatForEveryone()">Clear All Messages</button>
+          </div>
+        `;
+        document.getElementById("dialogModal")?.classList.add("open");
+      },
+
+      async clearChatForEveryone() {
+        const me = this.state.me, peer = this.user(this.chatPeerId);
+        if (!me || !peer) return;
+        const cid = U.convId(me.id, peer.id);
+        this.closeModal("dialogModal");
+        this.setLoading(true);
+        try {
+          const snap = await getDocs(collection(db, "conversations", cid, "messages"));
+          await Promise.all(snap.docs.map(d => deleteDoc(d.ref)));
+          await setDoc(doc(db, "conversations", cid), { unread: { [me.id]: 0, [peer.id]: 0 } }, { merge: true });
+          this.toast("Chat cleared!", "success");
+        } catch (err) {
+          this.toast("Failed to clear chat: " + err.message, "error");
+        } finally {
+          this.setLoading(false);
+        }
+      },
+
+      // VIEW: Notifications
+      renderNotifications() {
+        const list = this.state.notifications;
+        document.getElementById("view-notifications").innerHTML = `
+          <div class="card">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+              <strong>Notifications (${list.length})</strong>
+              ${list.some(n => !n.read) ? `<button class="btn btn-secondary btn-sm" onclick="App.markAllRead()">Mark all read</button>` : ""}
+            </div>
+            ${list.length
+              ? `<div style="display:grid; gap:8px;">
+                  ${list.map(n => `
+                    <div style="padding:12px; border-radius:12px; background:${n.read ? "var(--surface-2)" : "var(--primary-soft)"}; display:flex; justify-content:space-between; gap:10px; align-items:center;">
+                      <div>
+                        <div style="font-size:0.9rem; font-weight:${n.read ? "500" : "700"};">${U.esc(n.message)}</div>
+                        <span class="hint" style="font-size:0.74rem;">${U.time(n.createdAt)}</span>
+                      </div>
+                      ${!n.read ? `<button class="btn btn-secondary btn-sm" onclick="App.markRead('${n.id}')">Read</button>` : ""}
+                    </div>
+                  `).join("")}
+                </div>`
+              : `<div class="empty"><i class="fa-regular fa-bell-slash"></i><h3>No notifications</h3><p>You're all caught up!</p></div>`
+            }
+          </div>
+        `;
+      },
+      async markRead(id) {
+        await updateDoc(doc(db, "notifications", id), { read: true });
+      },
+      async markAllRead() {
+        const unread = this.state.notifications.filter(n => !n.read);
+        await Promise.all(unread.map(n => updateDoc(doc(db, "notifications", n.id), { read: true })));
+        this.toast("All notifications marked read.", "success");
+      },
+
+      // VIEW: Profile (with Student DP Upload)
+      renderProfile() {
+        const me = this.state.me;
+        const myNotes = this.state.notes.filter(n => n.authorId === me.id);
+        const savedNotes = this.state.notes.filter(n => (me.savedNotes || []).includes(n.id));
+        const avHtml = me.avatarUrl ? `<img src="${U.esc(me.avatarUrl)}" alt="DP"/>` : U.initials(me.fullName);
+
+        document.getElementById("view-profile").innerHTML = `
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:18px;">
+              <div style="position:relative;">
+                <div class="avatar avatar-lg">${avHtml}</div>
+                <button class="icon-btn" style="position:absolute; bottom:-4px; right:-4px; width:32px; height:32px; background:var(--primary); color:#fff; border:none;" onclick="document.getElementById('dpInput').click()" title="Upload Profile Photo">
+                  <i class="fa-solid fa-camera"></i>
+                </button>
+                <input type="file" id="dpInput" accept="image/*" class="hidden" onchange="App.uploadDP(this)" />
+              </div>
+              <div style="flex:1; min-width:200px;">
+                <h2 style="font-size:1.3rem;">${U.esc(me.fullName)}</h2>
+                <p class="hint">@${U.esc(me.username)} · ${me.role === "admin" ? "Admin" : "Student"}</p>
+                <p style="margin-top:6px; font-size:0.9rem;">${U.esc(me.bio || "Student on NoteSphere")}</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('dpInput').click()"><i class="fa-solid fa-image"></i> Change DP</button>
+                <button class="btn btn-primary btn-sm" onclick="App.openEditProfile()"><i class="fa-solid fa-pen"></i> Edit Profile</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-bottom:14px;">
+            <button class="btn btn-${this.profileTab === "uploaded" ? "primary" : "secondary"} btn-sm" onclick="App.profileTab='uploaded'; App.renderProfile();">Uploaded (${myNotes.length})</button>
+            <button class="btn btn-${this.profileTab === "saved" ? "primary" : "secondary"} btn-sm" onclick="App.profileTab='saved'; App.renderProfile();">Saved (${savedNotes.length})</button>
+          </div>
+
+          ${(this.profileTab === "uploaded" ? myNotes : savedNotes).length
+            ? `<div class="notes-grid">${(this.profileTab === "uploaded" ? myNotes : savedNotes).map(n => this.noteCard(n)).join("")}</div>`
+            : `<div class="card empty"><i class="fa-regular fa-folder-open"></i><h3>Nothing here yet</h3></div>`
+          }
+        `;
+      },
+
+      async uploadDP(input) {
+        const file = input.files?.[0];
+        input.value = "";
+        if (!file) return;
+        if (!file.type.startsWith("image/")) return this.toast("Please choose an image file.", "error");
+        this.setLoading(true);
+        try {
+          const dataUrl = await this.compressImage(file, 320, 0.78);
+          await updateDoc(doc(db, "users", this.state.me.id), { avatarUrl: dataUrl });
+          this.toast("Profile photo updated!", "success");
+        } catch (err) {
+          this.toast("DP upload failed: " + err.message, "error");
+        } finally {
+          this.setLoading(false);
+        }
+      },
+
+      openEditProfile() {
+        const me = this.state.me;
+        document.getElementById("dialogTitle").textContent = "Edit Profile";
+        document.getElementById("dialogBody").innerHTML = `
+          <form id="editProfForm">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input id="epName" class="form-control" value="${U.esc(me.fullName)}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bio</label>
+              <textarea id="epBio" class="form-control">${U.esc(me.bio || "")}</textarea>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="App.closeModal('dialogModal')">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+            </div>
+          </form>
+        `;
+        document.getElementById("dialogModal")?.classList.add("open");
+        document.getElementById("editProfForm").onsubmit = async e => {
+          e.preventDefault();
+          await updateDoc(doc(db, "users", me.id), {
+            fullName: document.getElementById("epName").value.trim(),
+            bio: document.getElementById("epBio").value.trim()
+          });
+          this.closeModal("dialogModal");
+          this.toast("Profile updated!", "success");
+        };
+      },
+
+      // VIEW: Admin Panel (Role-Gated)
+      renderAdmin() {
+        if (this.state.me?.role !== "admin") return;
+        const tabs = [
+          { id: "users", label: `Users & Passwords (${this.state.users.length})` },
+          { id: "resets", label: `Reset Requests (${this.state.resetRequests.filter(r => r.status === "pending").length})` },
+          { id: "notes", label: `PDFs (${this.state.notes.length})` },
+          { id: "announcements", label: "Announcements" },
+          { id: "logs", label: "Logs" }
+        ];
+
+        let body = "";
+        if (this.adminTab === "users") {
+          body = `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>User</th><th>Password</th><th>Status</th><th>Permissions</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  ${this.state.users.map(u => {
+                    const p = u.permissions || { canUpload: true, canDownload: true, canChat: true, canComment: true };
+                    return `
+                      <tr>
+                        <td><strong>${U.esc(u.fullName)}</strong><div class="hint">@${U.esc(u.username)}</div></td>
+                        <td><code>${U.esc(u.plainPassword || "••••••")}</code></td>
+                        <td><span class="pill pill-${u.status === "suspended" ? "danger" : "success"}">${U.esc(u.status || "approved")}</span></td>
+                        <td>
+                          ${u.role === "admin" ? `<span class="pill pill-primary">Full Admin</span>` : `
+                            <div class="perm-row">
+                              <button class="perm-chip ${p.canUpload !== false ? "on" : ""}" onclick="App.togglePerm('${u.id}','canUpload')">Upload</button>
+                              <button class="perm-chip ${p.canDownload !== false ? "on" : ""}" onclick="App.togglePerm('${u.id}','canDownload')">Download</button>
+                              <button class="perm-chip ${p.canChat !== false ? "on" : ""}" onclick="App.togglePerm('${u.id}','canChat')">Chat</button>
+                              <button class="perm-chip ${p.canComment !== false ? "on" : ""}" onclick="App.togglePerm('${u.id}','canComment')">Comment</button>
+                            </div>
+                          `}
+                        </td>
+                        <td>
+                          ${u.role === "admin" ? "—" : `
+                            <div style="display:flex; gap:6px;">
+                              <button class="btn btn-secondary btn-sm" onclick="App.openChangePass('${u.id}')">Change PW</button>
+                              <button class="btn btn-${u.status === "suspended" ? "success" : "danger"} btn-sm" onclick="App.toggleUserStatus('${u.id}')">
+                                ${u.status === "suspended" ? "Activate" : "Suspend"}
+                              </button>
+                            </div>
+                          `}
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else if (this.adminTab === "resets") {
+          body = this.state.resetRequests.length
+            ? `<div style="display:grid; gap:10px;">
+                ${this.state.resetRequests.map(r => `
+                  <div style="padding:12px; border-radius:12px; background:var(--surface-2); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                      <strong>@${U.esc(r.username)}</strong> <span class="pill pill-${r.status === "resolved" ? "success" : "warning"}">${U.esc(r.status)}</span>
+                      <div class="hint">${U.esc(r.note || "")} · ${U.time(r.createdAt)}</div>
+                    </div>
+                    ${r.status === "pending"
+                      ? `<button class="btn btn-primary btn-sm" onclick="App.openChangePass('${r.userId}','${r.id}')">Set New Password &amp; Notify</button>`
+                      : `<span class="hint">Resolved</span>`}
+                  </div>
+                `).join("")}
+              </div>`
+            : `<div class="empty"><p>No password reset requests.</p></div>`;
+        } else if (this.adminTab === "notes") {
+          body = `
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:12px; border-radius:12px; background:var(--surface-2); margin-bottom:14px;">
+              <div><strong>Require Admin Approval for New PDFs</strong><div class="hint">When ON, student PDFs stay hidden until you approve them.</div></div>
+              <button class="btn btn-${this.state.platform?.requirePdfApproval ? "primary" : "secondary"} btn-sm" onclick="App.togglePdfApproval()">
+                ${this.state.platform?.requirePdfApproval ? "ON" : "OFF"}
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Title</th><th>Subject</th><th>Author</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  ${this.state.notes.map(n => `
+                    <tr>
+                      <td><strong>${U.esc(n.title)}</strong></td>
+                      <td>${U.esc(n.subject)}</td>
+                      <td>${U.esc(n.authorName)}</td>
+                      <td><span class="pill pill-${n.status === "pending" ? "warning" : "success"}">${U.esc(n.status || "approved")}</span></td>
+                      <td>
+                        <div style="display:flex; gap:6px;">
+                          ${n.status === "pending" ? `<button class="btn btn-success btn-sm" onclick="App.approveNote('${n.id}')">Approve</button>` : ""}
+                          <button class="btn btn-danger btn-sm" onclick="App.confirmDeleteNote('${n.id}')">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else if (this.adminTab === "announcements") {
+          body = `
+            <form id="annForm" style="margin-bottom:16px;">
+              <div class="form-group"><label class="form-label">Announcement Title</label><input id="annTitle" class="form-control" required /></div>
+              <div class="form-group"><label class="form-label">Message</label><textarea id="annBody" class="form-control" required></textarea></div>
+              <button class="btn btn-primary btn-sm" type="submit">Post Announcement</button>
+            </form>
+            <div style="display:grid; gap:8px;">
+              ${this.state.announcements.map(a => `
+                <div style="padding:12px; border-radius:12px; background:var(--surface-2); display:flex; justify-content:space-between; gap:10px;">
+                  <div><strong>${U.esc(a.title)}</strong><p class="hint">${U.esc(a.body)}</p></div>
+                  <button class="btn btn-danger btn-sm" onclick="App.deleteAnnouncement('${a.id}')"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        } else {
+          body = this.state.logs.length
+            ? `<div style="display:grid; gap:6px;">
+                ${this.state.logs.map(l => `
+                  <div style="padding:9px 12px; border-radius:10px; background:var(--surface-2); display:flex; justify-content:space-between; font-size:0.84rem;">
+                    <span>${U.esc(l.text)}</span><span class="hint">${U.time(l.createdAt)}</span>
+                  </div>
+                `).join("")}
+              </div>`
+            : `<div class="empty"><p>No logs yet.</p></div>`;
+        }
+
+        document.getElementById("view-admin").innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            ${tabs.map(t => `<button class="btn btn-${this.adminTab === t.id ? "primary" : "secondary"} btn-sm" onclick="App.adminTab='${t.id}'; App.renderAdmin();">${t.label}</button>`).join("")}
+          </div>
+          <div class="card">${body}</div>
+        `;
+
+        const af = document.getElementById("annForm");
+        if (af) {
+          af.onsubmit = async e => {
+            e.preventDefault();
+            await addDoc(collection(db, "announcements"), {
+              title: document.getElementById("annTitle").value.trim(),
+              body: document.getElementById("annBody").value.trim(),
+              createdAt: serverTimestamp()
+            });
+            af.reset();
+            this.toast("Announcement posted!", "success");
+          };
+        }
+      },
+
+      async togglePerm(uid, key) {
+        const u = this.user(uid);
+        if (!u) return;
+        const cur = u.permissions?.[key] !== false;
+        await updateDoc(doc(db, "users", uid), { [`permissions.${key}`]: !cur });
+        this.toast("Permission updated.", "success");
+      },
+
+      async toggleUserStatus(uid) {
+        const u = this.user(uid);
+        if (!u) return;
+        const next = u.status === "suspended" ? "approved" : "suspended";
+        await updateDoc(doc(db, "users", uid), { status: next });
+        this.toast(`User ${next}.`, "success");
+      },
+
+      openChangePass(uid, resetReqId = null) {
+        const u = this.user(uid);
+        if (!u) return;
+        document.getElementById("dialogTitle").textContent = `Change Password for @${u.username}`;
+        document.getElementById("dialogBody").innerHTML = `
+          <form id="chgPwForm">
+            <div class="form-group">
+              <label class="form-label">New Password (min 6 chars)</label>
+              <input id="newPwInp" class="form-control" minlength="6" required placeholder="Enter new password" />
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="App.closeModal('dialogModal')">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">Update &amp; Notify User</button>
+            </div>
+          </form>
+        `;
+        document.getElementById("dialogModal")?.classList.add("open");
+        document.getElementById("chgPwForm").onsubmit = async e => {
+          e.preventDefault();
+          const np = document.getElementById("newPwInp").value.trim();
+          if (np.length < 6) return this.toast("Min 6 characters required.", "error");
+          await updateDoc(doc(db, "users", uid), { plainPassword: np });
+          await this.notify(uid, `Admin updated your password. Your new password is: ${np}`);
+          // Also send direct chat message to that specific user
+          const cid = U.convId(this.state.me.id, uid);
+          await setDoc(doc(db, "conversations", cid), {
+            participants: [this.state.me.id, uid],
+            updatedAt: serverTimestamp(),
+            unread: { [uid]: increment(1) }
+          }, { merge: true });
+          await addDoc(collection(db, "conversations", cid, "messages"), {
+            fromId: this.state.me.id,
+            toId: uid,
+            text: `Your password has been reset by Admin. New password: ${np}`,
+            createdAt: serverTimestamp()
+          });
+          if (resetReqId) {
+            await updateDoc(doc(db, "resetRequests", resetReqId), { status: "resolved" });
+          }
+          this.closeModal("dialogModal");
+          this.toast("Password updated and sent to user!", "success");
+        };
+      },
+
+      async togglePdfApproval() {
+        const next = !this.state.platform?.requirePdfApproval;
+        await setDoc(doc(db, "settings", "platform"), { requirePdfApproval: next }, { merge: true });
+        this.toast(`PDF Approval is now ${next ? "ON" : "OFF"}.`, "success");
+      },
+
+      async approveNote(id) {
+        await updateDoc(doc(db, "notes", id), { status: "approved" });
+        this.toast("PDF approved!", "success");
+      },
+
+      async deleteAnnouncement(id) {
+        await deleteDoc(doc(db, "announcements", id));
+        this.toast("Announcement deleted.", "info");
+      },
+
+      confirmDeleteNote(id) {
+        if (this.state.me?.role !== "admin") return this.toast("Only Admin can delete PDFs.", "error");
+        const n = this.state.notes.find(x => x.id === id);
+        document.getElementById("dialogTitle").textContent = "Delete PDF Note?";
+        document.getElementById("dialogBody").innerHTML = `
+          <p class="hint" style="margin-bottom:16px;">Are you sure you want to permanently delete <strong>${U.esc(n?.title || "this PDF")}</strong>?</p>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button class="btn btn-secondary btn-sm" onclick="App.closeModal('dialogModal')">Cancel</button>
+            <button class="btn btn-danger btn-sm" onclick="App.deleteNote('${id}')">Delete Permanently</button>
+          </div>
+        `;
+        document.getElementById("dialogModal")?.classList.add("open");
+      },
+
+      async deleteNote(id) {
+        if (this.state.me?.role !== "admin") return this.toast("Only Admin can delete PDFs.", "error");
+        this.closeModal("dialogModal");
+        this.closeModal("noteModal");
+        this.setLoading(true);
+        try {
+          const chunkSnap = await getDocs(collection(db, "notes", id, "chunks"));
+          await Promise.all(chunkSnap.docs.map(d => deleteDoc(d.ref)));
+          await deleteDoc(doc(db, "notes", id));
+          await this.log("Deleted a PDF note", "admin");
+          this.toast("PDF deleted by Admin.", "success");
+        } catch (err) {
+          this.toast("Delete failed: " + err.message, "error");
+        } finally {
+          this.setLoading(false);
+        }
+      }
+    };
+
+    window.App = App;
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => App.init());
+    } else {
+      App.init();
+    }
+  </script>
+</body>
+</html>
